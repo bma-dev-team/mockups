@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email Assistant - proposal mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#C9D3DA;          /* the computer's desktop behind the panel */
+  --desk-deep:#9FAEB9;
+  --ink:#1E2A36;           /* text and the masthead */
+  --muted:#5B6B78;
+  --paper:#FBFCFD;         /* panel surface */
+  --rule:#DCE3E8;
+  --brand:#306CC0;         /* BMA brand blue: primary actions */
+  --keep:#2E7A57;          /* sorting bins: one colour per label, used nowhere else */
+  --unsub:#6D4AA8;
+  --spam:#B3261E;
+  --action:#B97800;
+  --prompt:#E9F0FA;        /* required-but-empty tint (brand blue, not error red) */
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,sans-serif;
+  --r-panel:14px; --r-ctl:8px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--body);color:var(--ink);background:var(--desk);font-size:15px;line-height:1.45;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Proposal chrome: masthead + stepper (stripped at scaffold time) */
+.masthead{background:var(--ink);color:#fff;padding:14px 28px 0}
+.masthead-row{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;max-width:1180px;margin:0 auto}
+.masthead h1{font-family:var(--display);font-weight:700;font-size:22px;margin:0;letter-spacing:-.01em}
+.masthead p{margin:0;color:#B9C6D1;font-size:14px}
+.stepper{display:flex;gap:2px;max-width:1180px;margin:12px auto 0}
+.step{background:none;border:0;color:#B9C6D1;padding:10px 14px 12px;cursor:pointer;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px}
+.step.active{color:#fff;border-bottom-color:#7FA9E6}
+.step-label{font-weight:700;font-size:14px}
+
+/* The computer: a desktop with the app's panel open from its tray icon */
+.stage{max-width:1180px;margin:0 auto;padding:28px 28px 60px;display:grid;grid-template-columns:400px 1fr;gap:40px;align-items:start}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,400px);padding:16px}.stepper{overflow-x:auto}}
+.os{position:relative}
+.os-bar{display:flex;justify-content:flex-end;align-items:center;gap:14px;background:rgba(30,42,54,.86);color:#E6ECF1;font-size:13px;padding:6px 12px;border-radius:10px 10px 0 0}
+.os-bar .tray{display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;border-radius:5px;background:#3D4F61;position:relative}
+.os-bar .tray.open{background:#4F6A86;box-shadow:0 0 0 2px #7FA9E6 inset}
+.tray svg{width:16px;height:16px}
+.badge{position:absolute;top:-5px;right:-6px;background:var(--action);color:#fff;font-size:10px;font-weight:700;border-radius:8px;padding:0 4px;line-height:14px}
+.os-switch{font-size:12px;color:#B9C6D1;background:none;border:1px solid #5B6B78;border-radius:6px;padding:1px 7px;cursor:pointer}
+.panel{background:var(--paper);border-radius:0 0 var(--r-panel) var(--r-panel);box-shadow:0 18px 40px -12px rgba(30,42,54,.45);overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.panel-head h2{font-family:var(--display);font-size:18px;margin:0;font-weight:700}
+.acct{font-size:12.5px;color:var(--muted)}
+.panel-body{padding:12px 16px 16px;max-height:640px;overflow:auto}
+
+/* Notes column beside the computer */
+.notes h3{font-family:var(--display);font-size:20px;margin:0 0 8px}
+.notes p{margin:0 0 12px;max-width:62ch}
+.notes ul{margin:0 0 12px;padding-left:20px;max-width:62ch}
+.notes li{margin:0 0 6px}
+.ac{display:inline-block;font-size:12px;font-weight:700;color:var(--ink);background:#fff;border:1px solid var(--desk-deep);border-radius:10px;padding:0 7px;margin:0 3px 3px 0;white-space:nowrap}
+
+.holder{display:none}
+
+/* Sorting bins: the one bold element. Each label is a coloured edge, not a badge kit */
+.bins{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
+.bin{border:0;border-top:5px solid;background:#F1F4F6;border-radius:0 0 6px 6px;padding:6px 6px 7px;text-align:left;cursor:pointer}
+.bin b{display:block;font-family:var(--display);font-size:20px;line-height:1}
+.bin span{font-size:12px;color:var(--muted)}
+.bin[aria-pressed="true"]{background:#fff;box-shadow:0 0 0 1px var(--rule)}
+.k{border-color:var(--keep)} .u{border-color:var(--unsub)} .s{border-color:var(--spam)} .a{border-color:var(--action)}
+.msg{border-left:5px solid;padding:9px 10px 10px 12px;margin:0 0 8px;background:#fff;border-radius:0 8px 8px 0;box-shadow:0 0 0 1px var(--rule)}
+.msg[hidden]{display:none}
+.msg .top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.msg .from{font-weight:700;color:var(--ink)}
+.msg .subj{margin:2px 0 4px;font-weight:700}
+.msg .why{font-size:13.5px;margin:0 0 8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:var(--r-ctl);padding:5px 11px;font-size:13.5px;font-weight:700;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--brand)}
+.btn.quiet{background:#fff;color:var(--ink);border-color:var(--desk-deep)}
+.btn:disabled{background:#C3CDD5;border-color:#C3CDD5;color:#fff;cursor:not-allowed}
+.btn.ghost:disabled,.btn.quiet:disabled{background:#fff;color:#9AA8B3;border-color:#D3DAE0}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:6px;vertical-align:-1px;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.done{font-size:13px;font-weight:700;color:var(--keep)}
+.manual{font-size:13px;font-weight:700;color:var(--action)}
+.nolink{font-size:13px;color:var(--muted)}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.gate{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+
+/* Lists */
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.list .meta{font-size:13px;color:var(--muted)}
+.ask{font-size:13px;font-weight:700;color:var(--action)}
+.rec-keep{color:var(--keep);font-weight:700;font-size:13px}
+.rec-cancel{color:var(--spam);font-weight:700;font-size:13px}
+.usage{display:flex;gap:2px;margin:3px 0}
+.usage i{width:6px;height:10px;background:#DCE3E8;border-radius:1px}
+.usage i.on{background:var(--ink)}
+
+/* Forms */
+label{display:block;font-weight:700;font-size:13.5px;margin:10px 0 4px}
+select,input[type=text],input[type=password],input[type=email],textarea{width:100%;border:1px solid var(--desk-deep);border-radius:var(--r-ctl);padding:7px 9px;background:#fff}
+textarea{min-height:110px;resize:vertical}
+.req{background:var(--prompt);border-color:var(--brand)}
+.req-tag{font-size:11.5px;font-weight:700;color:var(--brand);margin-left:6px}
+.pw{display:flex;gap:6px}
+.pw input{flex:1}
+.card{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#fff}
+.card h4{margin:0 0 4px;font-family:var(--display);font-size:15px}
+.card p{margin:0;font-size:13.5px}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.switch:last-child{border-bottom:0}
+.v2{font-size:11px;font-weight:700;color:var(--muted);border:1px dashed var(--muted);border-radius:8px;padding:0 6px;margin-left:6px}
+.radio{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0}
+.radio input{margin-top:3px}
+.meterbar{height:8px;background:#E3E9EE;border-radius:4px;overflow:hidden;margin:6px 0 2px}
+.meterbar i{display:block;height:100%;width:62%;background:var(--brand)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:14px}
+.toast[hidden]{display:none}
+.sent{border:1px solid var(--keep);background:#EEF7F2;border-radius:8px;padding:10px 12px;font-size:14px}
+.sent[hidden]{display:none}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-row">
+    <h1>Email Assistant</h1>
+    <p>Proposal mockup for BuildMyApp request 9befa06b. Sample data; nothing here is connected.</p>
+  </div>
+  <nav class="stepper" aria-label="Screens">
+    <button class="step active" data-go="1" aria-current="page"><div class="step-label">Sorted mail</div></button>
+    <button class="step" data-go="2"><div class="step-label">Needs action</div></button>
+    <button class="step" data-go="3"><div class="step-label">Subscriptions</div></button>
+    <button class="step" data-go="4"><div class="step-label">Folder sweep</div></button>
+    <button class="step" data-go="5"><div class="step-label">Request a feature</div></button>
+    <button class="step" data-go="6"><div class="step-label">Settings</div></button>
+  </nav>
+</header>
+
+<main class="stage">
+  <div class="os">
+    <div class="os-bar">
+      <button class="os-switch" id="osSwitch" type="button" title="Show the panel as it opens on Mac or Windows" aria-label="Switch between the Mac menu bar and the Windows tray">Showing: Mac menu bar</button>
+      <span id="osClock">Mon 9:41</span>
+      <span class="tray open" title="Email Assistant: 3 messages need action" aria-label="Email Assistant icon, 3 messages need action">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5l6 4.5 6-4.5"/></svg>
+        <span class="badge">3</span>
+      </span>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="panelTitle">Sorted mail</h2>
+        <span class="acct">tim@example.com, Yahoo Mail</span>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </div>
+  </div>
+  <div class="notes" id="notes"></div>
+</main>
+
+<div class="holder" id="holder">
+<!-- Screen 1: Sorted mail -->
+<section class="screen" data-screen="1">
+    <div class="bins" role="group" aria-label="Show one label">
+      <button class="bin k" aria-pressed="false" data-bin="keep"><b>31</b><span>Keep</span></button>
+      <button class="bin u" aria-pressed="false" data-bin="unsub"><b>14</b><span>Unsubscribe</span></button>
+      <button class="bin s" aria-pressed="false" data-bin="spam"><b>4</b><span>Spam</span></button>
+      <button class="bin a" aria-pressed="false" data-bin="action"><b>3</b><span>Needs action</span></button>
+    </div>
+    <p class="hint" id="binHint">Showing all 52 of the most recent messages. Click a label to show only that label.</p>
+
+    <article class="msg u" data-label="unsub">
+      <div class="top"><span class="from">Northwind Outdoor Deals</span><time>8:12 AM</time></div>
+      <div class="subj">48 hours only: 40% off trail gear</div>
+      <p class="why">Unsubscribe: a weekly promotion you have not opened in 11 weeks.</p>
+      <div class="row"><button class="btn" data-unsub="header">Unsubscribe</button><button class="btn quiet" data-relabel>Keep instead</button></div>
+    </article>
+
+    <article class="msg u" data-label="unsub">
+      <div class="top"><span class="from">The Daily Ledger</span><time>7:30 AM</time></div>
+      <div class="subj">Morning briefing: markets, Monday</div>
+      <p class="why">Unsubscribe: no unsubscribe header; a link was found in the footer.</p>
+      <div class="row"><button class="btn" data-unsub="page">Unsubscribe</button><button class="btn quiet" data-relabel>Keep instead</button></div>
+    </article>
+
+    <article class="msg s" data-label="spam">
+      <div class="top"><span class="from">Prize Center</span><time>6:58 AM</time></div>
+      <div class="subj">You have (1) unclaimed reward</div>
+      <p class="why">Spam: sender address does not match the company named, and the link goes to an unrelated site.</p>
+      <div class="row"><button class="btn" data-spam>Report spam</button><button class="btn quiet" data-relabel>Not spam</button></div>
+    </article>
+
+    <article class="msg a" data-label="action">
+      <div class="top"><span class="from">Riverside Dental</span><time>Sun 4:05 PM</time></div>
+      <div class="subj">Please confirm your appointment for Thursday</div>
+      <p class="why">Needs action: asks you to confirm by Wednesday; you have not replied.</p>
+      <div class="row"><button class="btn ghost" data-go="2">Open in Needs action</button></div>
+    </article>
+
+    <article class="msg k" data-label="keep">
+      <div class="top"><span class="from">Melissa Gray</span><time>Sun 11:20 AM</time></div>
+      <div class="subj">Photos from Saturday</div>
+      <p class="why">Keep: a personal message from someone you write to often.</p>
+    </article>
+
+    <article class="msg u" data-label="unsub">
+      <div class="top"><span class="from">Cloudbox Storage</span><time>Sat 9:00 AM</time></div>
+      <div class="subj">Tips to get more from your plan</div>
+      <p class="why">Unsubscribe: no unsubscribe header or link found.</p>
+      <div class="row"><button class="btn" data-unsub="none">Unsubscribe</button><button class="btn quiet" data-relabel>Keep instead</button></div>
+    </article>
+  </section>
+<div class="note" data-note="1">
+    <h3>Sorted mail</h3>
+    <p>The panel opens from the app's icon in the Mac menu bar or the Windows tray. The icon's number is how many messages need action.</p>
+    <ul>
+      <li><span class="ac">AC 1</span> The app lives in the menu bar or tray after install. Use the switch above the panel to see both.</li>
+      <li><span class="ac">AC 2</span> After connecting, the most recent messages appear here.</li>
+      <li><span class="ac">AC 3</span> <span class="ac">AC 4</span> Every message carries one of four labels and a one-sentence reason.</li>
+      <li><span class="ac">AC 5</span> Unsubscribe on a message with an unsubscribe header completes and records the date.</li>
+      <li><span class="ac">AC 6</span> <span class="ac">AC 7</span> Without a header, the app follows the footer link and clicks a recognisable confirm button. When it can't finish the page, it records "requires manual confirmation" and keeps the link.</li>
+      <li><span class="ac">AC 15</span> No link or header: recorded as "no unsubscribe link found".</li>
+      <li><span class="ac">AC 8</span> Report spam moves the message to the provider's spam folder.</li>
+      <li><span class="ac">AC 9</span> Nothing happens without your click unless automatic action is on for that label in Settings.</li>
+    </ul>
+    <p>Try the three Unsubscribe buttons: each shows a different outcome.</p>
+  </div>
+
+<!-- Screen 2: Needs action -->
+<section class="screen" data-screen="2">
+    <p class="hint" style="margin:0 0 8px">Messages that ask you for something and have no reply from you.</p>
+    <ul class="list">
+      <li><div><b>Riverside Dental</b><div class="meta">Sun, 11/29/2026</div><div class="ask">Confirm Thursday's appointment by Wednesday</div></div><button class="btn quiet" data-handled>Mark handled</button></li>
+      <li><div><b>City Water Utility</b><div class="meta">Fri, 11/27/2026</div><div class="ask">Payment of $64.20 due 12/04/2026</div></div><button class="btn quiet" data-handled>Mark handled</button></li>
+      <li><div><b>Jordan Lee</b><div class="meta">Wed, 11/25/2026</div><div class="ask">Reply: can you review the lease draft?</div></div><button class="btn quiet" data-handled>Mark handled</button></li>
+    </ul>
+  </section>
+<div class="note" data-note="2">
+    <h3>Needs action</h3>
+    <ul>
+      <li><span class="ac">AC 10</span> Each item shows the sender, the date and what is asked: a reply, a payment, a signature or a deadline. It stays until you reply or mark it handled.</li>
+      <li><span class="ac">AC 4</span> In the 10-email test set, the payment-due and reply-needed messages must land here.</li>
+    </ul>
+    <p>Mark handled is how you clear an item you dealt with outside email.</p>
+  </div>
+
+<!-- Screen 3: Subscriptions -->
+<section class="screen" data-screen="3">
+    <p class="hint" style="margin:0 0 8px">Opened in the last 90 days, out of messages received.</p>
+    <ul class="list" id="subs">
+      <li><div><b>Northwind Outdoor Deals</b><div class="meta">Last message 11/30/2026; opened 0 of 26</div><div class="usage" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="rec-cancel">Cancel: never opened in 90 days</span></div><button class="btn" data-cancel="unsub">Cancel</button></li>
+      <li><div><b>StreamLine Video</b><div class="meta">Last message 11/28/2026; opened 1 of 12</div><div class="usage" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="rec-cancel">Cancel: a paid plan's emails, opened once; check the plan</span></div><button class="btn" data-cancel="steps">Cancel</button></li>
+      <li><div><b>The Daily Ledger</b><div class="meta">Last message 11/30/2026; opened 41 of 64</div><div class="usage" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div><span class="rec-keep">Keep: you open most issues</span></div><button class="btn quiet" data-cancel="unsub">Cancel</button></li>
+    </ul>
+  </section>
+<div class="note" data-note="3">
+    <h3>Subscriptions</h3>
+    <ul>
+      <li><span class="ac">AC 11</span> Each subscription shows the sender, its last message, how many you opened in 90 days, and a keep or cancel recommendation with the reason.</li>
+      <li><span class="ac">AC 12</span> Cancel unsubscribes where it can. Where it can't (a paid plan billed elsewhere), it shows the cancellation link or steps it found. Try the second row.</li>
+    </ul>
+    <p>Cancelling paid plans through billing portals is listed in the request as a later version, so it is not drawn here.</p>
+  </div>
+
+<!-- Screen 4: Folder sweep -->
+<section class="screen" data-screen="4">
+    <label for="sweepFolder">Folder to sweep<span class="req-tag" id="sweepReq">Required</span></label>
+    <select id="sweepFolder" class="req">
+      <option value="">Choose a folder</option>
+      <option value="u">To unsubscribe (38 emails)</option>
+      <option value="p">Promotions (112 emails)</option>
+    </select>
+    <p class="hint">Unsubscribes from every sender in the folder, duplicates included.</p>
+    <div class="row" style="margin-top:10px"><button class="btn" id="sweepBtn" disabled>Unsubscribe from all in folder</button></div>
+    <p class="gate" id="sweepGate">Choose a folder to start.</p>
+    <div id="sweepResult" hidden>
+      <p style="margin:12px 0 6px;font-weight:700">To unsubscribe: 38 emails</p>
+      <ul class="list">
+        <li><div><b>Northwind Outdoor Deals</b><div class="meta">deals@northwind.example; 6 emails</div></div><span class="done">Succeeded</span></li>
+        <li><div><b>Bright Kitchen Co.</b><div class="meta">news@brightkitchen.example; 3 emails</div></div><span class="manual">Requires manual confirmation</span></li>
+        <li><div><b>Cloudbox Storage</b><div class="meta">tips@cloudbox.example; 2 emails</div></div><span class="nolink">No unsubscribe link</span></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="switch"><span>Run this sweep every week</span><input type="checkbox" id="weekly" aria-label="Run the folder sweep every week"></div>
+      <p class="hint" id="weeklyHint">Off. When on, it runs in the background every Monday at 9:00 AM, without opening the panel.</p>
+    </div>
+  </section>
+<div class="note" data-note="4">
+    <h3>Folder sweep</h3>
+    <p>Move unwanted mail into one folder, then clear it with one confirmation.</p>
+    <ul>
+      <li><span class="ac">AC 13</span> One confirmation unsubscribes from every sender in the folder. The result is shown per email: succeeded, requires manual confirmation, or no unsubscribe link.</li>
+      <li><span class="ac">AC 14</span> The weekly run works in the background while the app sits in the tray.</li>
+      <li><span class="ac">AC 15</span> An email with no link is recorded and the sweep keeps going.</li>
+    </ul>
+    <p>The request lists the after-run notification and the run history as a later version, so they are not drawn here.</p>
+  </div>
+
+<!-- Screen 5: Request a feature -->
+<section class="screen" data-screen="5">
+    <label for="frText">What should Email Assistant do next?<span class="req-tag" id="frReq">Required</span></label>
+    <textarea id="frText" class="req" placeholder="For example: sort receipts into their own folder"></textarea>
+    <label for="frName">Your name (optional)</label>
+    <input type="text" id="frName">
+    <label for="frEmail">Your email (optional, if you want a reply)</label>
+    <input type="email" id="frEmail">
+    <div class="row" style="margin-top:12px"><button class="btn" id="frBtn" disabled>Send request</button></div>
+    <p class="gate" id="frGate">Describe the feature to send it.</p>
+    <div class="sent" id="frSent" hidden>Request sent to the BuildMyApp team. Thank you.</div>
+  </section>
+<div class="note" data-note="5">
+    <h3>Request a feature</h3>
+    <ul>
+      <li><span class="ac">AC 21</span> The request goes to BuildMyApp, and the screen confirms it was sent. Name and email are optional.</li>
+    </ul>
+  </div>
+
+<!-- Screen 6: Settings -->
+<section class="screen" data-screen="6">
+    <div class="card">
+      <h4>Email account</h4>
+      <p>Yahoo Mail: tim@example.com, connected with an app password.</p>
+      <div class="row" style="margin-top:8px"><button class="btn quiet" data-toast="Connect another account opens the sign-in for Gmail, Outlook, Yahoo Mail or any IMAP account.">Connect an account</button><button class="btn quiet" data-toast="Disconnected (mockup only).">Disconnect</button></div>
+    </div>
+
+    <div class="card">
+      <h4>What to sort</h4>
+      <div class="switch"><span>Unsubscribe suggestions</span><input type="checkbox" checked aria-label="Sort unsubscribe suggestions"></div>
+      <div class="switch"><span>Spam</span><input type="checkbox" checked aria-label="Sort spam"></div>
+      <div class="switch"><span>Needs action</span><input type="checkbox" checked aria-label="Sort needs action"></div>
+      <label for="lookback">Look back</label>
+      <select id="lookback"><option>30 days</option><option selected>90 days</option><option>1 year</option></select>
+      <label for="never">Never touch mail from</label>
+      <input type="text" id="never" value="melissa@example.com, bank.example">
+    </div>
+
+    <div class="card">
+      <h4>Automatic action</h4>
+      <p class="hint" style="margin:0 0 4px">Off means every action waits for your click.</p>
+      <div class="switch"><span>Unsubscribe automatically</span><input type="checkbox" aria-label="Unsubscribe automatically"></div>
+      <div class="switch"><span>Report spam automatically</span><input type="checkbox" aria-label="Report spam automatically"></div>
+      <div class="switch"><span>Delete processed emails<span class="v2" title="Listed as a later version in the request">v2</span></span><input type="checkbox" disabled aria-label="Delete processed emails, later version"></div>
+    </div>
+
+    <div class="card">
+      <h4>AI key</h4>
+      <label class="radio"><input type="radio" name="key" value="bma" checked> BuildMyApp's key, with a monthly cap</label>
+      <div class="meterbar" aria-hidden="true"><i></i></div>
+      <p class="hint" style="margin:0">62% of this month's cap used. At the cap, AI sorting pauses until the 1st and the panel tells you.</p>
+      <label class="radio"><input type="radio" name="key" value="own"> My own Anthropic key</label>
+      <div id="ownKey" hidden>
+        <div class="pw"><input type="password" id="apiKey" placeholder="sk-ant-..." aria-label="Your Anthropic API key"><button class="btn quiet" id="showKey" type="button" title="Show or hide the API key" aria-label="Show the API key">Show</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4>Your privacy</h4>
+      <p>Your email and passwords stay on this computer, stored for your computer account only. The only thing that leaves it is the text of a message sent to the AI service to sort it.</p>
+    </div>
+
+    <div class="card">
+      <h4>Updates</h4>
+      <p>Version 1.0.3. Checks for updates in the background; version 1.0.4 has downloaded and installs when you restart the app.</p>
+    </div>
+  </section>
+<div class="note" data-note="6">
+    <h3>Settings</h3>
+    <ul>
+      <li><span class="ac">AC 2</span> Connect Gmail, Outlook, Yahoo Mail or any IMAP account. Connecting is a card here, not a separate screen.</li>
+      <li><span class="ac">AC 16</span> Choose which labels to sort, how far back to look, which senders are never touched, and automatic action per label.</li>
+      <li><span class="ac">AC 9</span> Automatic action is off until you turn it on.</li>
+      <li><span class="ac">AC 18</span> Your own key, or BuildMyApp's key with a monthly cap. At the cap, AI pauses and the panel says so.</li>
+      <li><span class="ac">AC 17</span> <span class="ac">AC 20</span> The privacy statement, and data kept for your computer account only.</li>
+      <li><span class="ac">AC 19</span> Updates download in the background.</li>
+    </ul>
+    <p>Delete processed emails is greyed with a v2 tag: the request lists it as a later version.</p>
+  </div>
+
+</div>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+(function(){
+  var $=function(s,c){return (c||document).querySelector(s)};
+  var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+  var titles={1:'Sorted mail',2:'Needs action',3:'Subscriptions',4:'Folder sweep',5:'Request a feature',6:'Settings'};
+  var toastT;
+  function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2800)}
+  function working(btn,label,done,ms){btn.disabled=true;btn.innerHTML='<span class="spin" aria-hidden="true"></span>'+label;setTimeout(function(){done(btn)},ms||900)}
+
+  function go(n){
+    n=String(n);
+    $$('.step').forEach(function(b){var on=b.getAttribute('data-go')===n;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    var h=$('#holder');
+    Array.prototype.slice.call($('#panelBody').children).concat(Array.prototype.slice.call($('#notes').children)).forEach(function(el){h.appendChild(el)});
+    $('#panelBody').appendChild($('.screen[data-screen="'+n+'"]',h));
+    $('#notes').appendChild($('.note[data-note="'+n+'"]',h));
+    $('#panelTitle').textContent=titles[n];
+    var cur=$('#panelBody .screen'); if(!cur.dataset.wired){cur.dataset.wired='1';wire();}
+    window.scrollTo(0,0);
+  }
+  $$('.step').forEach(function(b){b.addEventListener('click',function(){go(b.getAttribute('data-go'))})});
+
+  $('#osSwitch').addEventListener('click',function(){
+    var mac=this.textContent.indexOf('Mac')>-1;
+    this.textContent=mac?'Showing: Windows tray':'Showing: Mac menu bar';
+    $('#osClock').textContent=mac?'9:41 AM  11/30/2026':'Mon 9:41';
+    document.querySelector('.os-bar').style.borderRadius=mac?'0':'10px 10px 0 0';
+  });
+
+  function wire(){
+    var b=$('#panelBody');
+    $$('[data-go]',b).forEach(function(x){x.addEventListener('click',function(){go(x.getAttribute('data-go'))})});
+    $$('.bin',b).forEach(function(x){x.addEventListener('click',function(){
+      var on=x.getAttribute('aria-pressed')!=='true';
+      $$('.bin',b).forEach(function(y){y.setAttribute('aria-pressed','false')});
+      if(on)x.setAttribute('aria-pressed','true');
+      var want=on?x.getAttribute('data-bin'):null, shown=0;
+      $$('.msg',b).forEach(function(m){var ok=!want||m.getAttribute('data-label')===want;m.hidden=!ok;if(ok)shown++});
+      $('#binHint',b).textContent=want?('Showing '+x.querySelector('span').textContent+' only, sample of '+shown+'. Click it again to show all.'):'Showing all 52 of the most recent messages. Click a label to show only that label.';
+    })});
+    $$('[data-unsub]',b).forEach(function(x){x.addEventListener('click',function(){
+      var kind=x.getAttribute('data-unsub');
+      working(x,'Unsubscribing...',function(){
+        var row=x.parentNode, out=document.createElement('span');
+        if(kind==='header'){out.className='done';out.textContent='Unsubscribed 11/30/2026'}
+        else if(kind==='page'){out.className='manual';out.innerHTML='Requires manual confirmation. <a href="#" onclick="return false">Open the link</a>'}
+        else{out.className='nolink';out.textContent='No unsubscribe link found'}
+        row.innerHTML='';row.appendChild(out);
+      },kind==='page'?1500:900);
+    })});
+    $$('[data-spam]',b).forEach(function(x){x.addEventListener('click',function(){working(x,'Reporting...',function(){x.parentNode.innerHTML='<span class="done">Moved to Spam</span>'})})});
+    $$('[data-relabel]',b).forEach(function(x){x.addEventListener('click',function(){x.parentNode.innerHTML='<span class="done">Moved to Keep</span>'})});
+    $$('[data-handled]',b).forEach(function(x){x.addEventListener('click',function(){var li=x.closest('li');li.style.opacity='.45';x.disabled=true;x.textContent='Handled'})});
+    $$('[data-cancel]',b).forEach(function(x){x.addEventListener('click',function(){
+      var kind=x.getAttribute('data-cancel');
+      working(x,'Cancelling...',function(){
+        x.outerHTML=kind==='unsub'?'<span class="done">Unsubscribed</span>':'<span class="manual">Billed outside email: <a href="#" onclick="return false">cancellation page</a></span>';
+      });
+    })});
+    var f=$('#sweepFolder',b);
+    if(f){
+      var btn=$('#sweepBtn',b);
+      f.addEventListener('change',function(){
+        var ok=!!f.value; btn.disabled=!ok; f.classList.toggle('req',!ok); $('#sweepReq',b).hidden=ok;
+        $('#sweepGate',b).textContent=ok?'You will be asked to confirm before anything is sent.':'Choose a folder to start.';
+        $('#sweepResult',b).hidden=true;
+      });
+      btn.addEventListener('click',function(){
+        if(!confirm('Unsubscribe from every sender in this folder?'))return;
+        working(btn,'Sweeping...',function(){btn.innerHTML='Unsubscribe from all in folder';btn.disabled=false;$('#sweepResult',b).hidden=false},1600);
+      });
+      $('#weekly',b).addEventListener('change',function(){$('#weeklyHint',b).textContent=this.checked?'On. Next run Monday 12/07/2026 at 9:00 AM, in the background.':'Off. When on, it runs in the background every Monday at 9:00 AM, without opening the panel.'});
+    }
+    var fr=$('#frText',b);
+    if(fr){
+      var fb=$('#frBtn',b), em=$('#frEmail',b);
+      function check(){
+        var hasText=fr.value.trim().length>0, emOk=!em.value||/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value);
+        fb.disabled=!(hasText&&emOk); fr.classList.toggle('req',!hasText); $('#frReq',b).hidden=hasText;
+        $('#frGate',b).textContent=!hasText?'Describe the feature to send it.':(!emOk?'That email address is not valid; fix it or leave it empty.':'');
+      }
+      fr.addEventListener('input',check); em.addEventListener('input',check);
+      fb.addEventListener('click',function(){working(fb,'Sending...',function(){fb.innerHTML='Send request';$('#frSent',b).hidden=false;fr.value='';check()})});
+    }
+    $$('[data-toast]',b).forEach(function(x){x.addEventListener('click',function(){toast(x.getAttribute('data-toast'))})});
+    $$('input[name=key]',b).forEach(function(r){r.addEventListener('change',function(){$('#ownKey',b).hidden=r.value!=='own'||!r.checked})});
+    var sk=$('#showKey',b);
+    if(sk)sk.addEventListener('click',function(){var k=$('#apiKey',b),show=k.type==='password';k.type=show?'text':'password';sk.textContent=show?'Hide':'Show';sk.setAttribute('aria-label',show?'Hide the API key':'Show the API key')});
+  }
+  go(1);
+})();
+</script>
+</body>
+</html>
