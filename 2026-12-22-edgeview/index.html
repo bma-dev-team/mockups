@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdgeView</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#FFFFFF; --panel:#FFFFFF; --wash:#F3F5F8; --ink:#16213A; --ink-2:#4C5870; --ink-3:#6B7588;
+  --rule:#D5DAE3; --blue:#1F55C4; --blue-2:#17439D; --blue-soft:#E8EFFC; --mark:#F5B700; --mark-soft:#FFF5D1; --mark-ink:#6B4E00;
+  --good:#1C7A45; --good-soft:#E4F4EA; --bad:#B3342B; --bad-soft:#FBE9E7; --ac:#6A3FA0; --ac-soft:#F2ECFA;
+  --r:8px; --font:'Barlow',system-ui,sans-serif; --head:'Barlow Condensed','Barlow',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 16px/1.5 var(--font)}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.12;margin:0}
+h1{font-size:34px} h2{font-size:23px} h3{font-size:19px}
+p{margin:0 0 10px} a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.note{background:var(--wash);border-bottom:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
+.note .wrap{padding-top:7px;padding-bottom:7px}
+.masthead{border-bottom:2px solid var(--ink);position:sticky;top:0;background:#fff;z-index:5}
+.masthead .wrap{display:flex;align-items:center;gap:26px;min-height:58px}
+.brand{font:700 25px/1 var(--head);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.stepper{display:flex;gap:2px;flex:1}
+.step{background:none;border:0;padding:17px 12px 15px;cursor:pointer;color:var(--ink-2);border-bottom:4px solid transparent;font-weight:500}
+.step:hover{color:var(--ink)} .step[aria-current=page]{color:var(--ink);font-weight:700;border-color:var(--mark)}
+.btn.menu-btn,.nav-here{display:none}
+main{padding:26px 0 70px}
+.screen{display:none}.screen.on{display:block}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.head p{color:var(--ink-2);margin:5px 0 0}
+.ac{display:inline-block;margin-bottom:6px;font-size:12.5px;font-weight:600;color:var(--ac);background:var(--ac-soft);border-radius:4px;padding:1px 7px;margin:0 4px 10px 0}
+.v2{font-size:12.5px;font-weight:600;color:var(--ink-3);border:1px dashed var(--ink-3);border-radius:4px;padding:0 6px}
+.panel{border:1px solid var(--rule);border-radius:var(--r);padding:18px;margin-bottom:16px;background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 17px;border-radius:6px;border:1px solid #A9B3C5;background:#fff;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--wash)} .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.primary:hover{background:var(--blue-2)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:15px}
+.btn:disabled,.btn.primary:disabled{background:#E6E9EF;border-color:#D5DAE3;color:#6B7588;cursor:not-allowed}
+.btn.warn{color:var(--bad);border-color:#DDA9A5}
+.link{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;cursor:pointer}
+.why{font-size:14.5px;color:var(--ink-2);margin:7px 0 0}
+label.l{display:block;font-weight:600;margin-bottom:5px}
+.opt{font-weight:400;color:var(--ink-3)}
+.in{width:100%;min-height:44px;border:1px solid #A9B3C5;border-radius:6px;padding:8px 11px;background:#fff}
+textarea.in{min-height:76px}
+.in::placeholder{color:#8791A3}
+.need .in{background:var(--blue-soft);border-color:var(--blue)}
+.tag{display:none;font-size:12.5px;font-weight:600;color:var(--blue-2);background:var(--blue-soft);border-radius:4px;padding:1px 6px;margin-left:6px}
+.need .tag{display:inline-block}
+.f{margin-bottom:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.choice{display:grid;grid-template-columns:22px 1fr;gap:10px;border:1px solid var(--rule);border-radius:var(--r);padding:13px;cursor:pointer;margin-bottom:10px}
+.choice:has(input:checked){border-color:var(--blue);background:var(--blue-soft)}
+.choice input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--blue)}
+.choice small{display:block;color:var(--ink-2);font-size:14.5px}
+.state{border-radius:var(--r);padding:16px 18px;margin-bottom:18px;border:1px solid}
+.state.run{background:var(--blue-soft);border-color:#A9C1F0}.state.ok{background:var(--good-soft);border-color:#A9D8BC}.state.no{background:var(--bad-soft);border-color:#E7B4AF}
+.state h2{margin-bottom:5px}.state p:last-child{margin:0}
+.bar{height:10px;border-radius:5px;background:#CBDAF7;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s linear}
+.pic{display:block;width:100%;height:auto;border-radius:5px;background:#1b2c28}
+.picbtn{border:0;background:none;padding:0;cursor:zoom-in;display:block;width:100%}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.shot{position:relative}
+.shot .t{font-size:14px;color:var(--ink-2);display:flex;justify-content:space-between;align-items:center;margin-top:4px;min-height:30px}
+.shot.off .pic{opacity:.22}
+.x{border:1px solid var(--rule);background:#fff;border-radius:5px;min-width:32px;height:30px;cursor:pointer;font-size:14px}
+.x:hover{background:var(--wash)}
+.costbar{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--ink);padding:13px 0;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:20px}
+.costbar b{font:700 24px/1 var(--head)}
+.advice{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;border-top:2px solid var(--ink);padding:20px 0 24px}
+.advice h3{font-size:24px;margin-bottom:9px}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}.pics .picbtn:first-child{grid-column:1/-1}
+dl{margin:0 0 12px}dt{font-weight:700;font-size:14.5px;color:var(--ink-2)}dd{margin:0 0 9px}dd.better{border-left:4px solid var(--mark);padding-left:11px;font-weight:600}
+.sure{font-size:14.5px;color:var(--ink-2);margin-bottom:11px}
+.marks{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.marks button{min-height:40px;border:1px solid #A9B3C5;background:#fff;border-radius:6px;padding:0 13px;cursor:pointer;font-weight:500}
+.marks button[aria-pressed=true]{font-weight:700;border-width:2px}
+.marks button[aria-pressed=true][data-m=Right]{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.marks button[aria-pressed=true][data-m=Wrong]{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.marks button[aria-pressed=true][data-m=Obvious]{border-color:var(--mark-ink);background:var(--mark-soft);color:var(--mark-ink)}
+.rows{list-style:none;margin:0;padding:0}
+.rows>li{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:15px;align-items:center;border-top:1px solid var(--rule);padding:13px 0}
+.rows h3 button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#A9B3C5;text-underline-offset:3px}
+.meta{font-size:14.5px;color:var(--ink-2)}
+.acts{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.habit{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:22px;border-top:1px solid var(--rule);padding:17px 0;align-items:center}
+.trend{font-weight:700}.trend.down{color:var(--good)}.trend.up{color:var(--bad)}.trend.same{color:var(--ink-2)}
+.spark{display:flex;gap:6px;align-items:flex-end;height:58px}
+.spark span{flex:1;text-align:center;font-size:12.5px;color:var(--ink-2)}.spark i{display:block;background:var(--ink);border-radius:2px 2px 0 0;margin-bottom:3px}
+dialog{border:0;border-radius:10px;padding:0;max-width:min(920px,94vw);width:100%}dialog::backdrop{background:rgba(22,33,58,.72)}
+dialog .in-d{padding:14px}dialog .pic{border-radius:6px}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:7px;padding:11px 17px;z-index:20;max-width:92vw}
+.strip{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin:8px 0}
+.strip div{height:44px;background:#2F6B8F;opacity:.4;border-radius:2px}.strip div.sel{opacity:1;box-shadow:inset 0 -5px 0 var(--mark)}
+@media(max-width:760px){
+  h1{font-size:29px}main{padding-top:18px}
+  .masthead .wrap{gap:12px;justify-content:space-between;min-height:54px}
+  .nav-here{display:block;font-weight:600;margin-left:auto}.btn.menu-btn{display:inline-flex}
+  .stepper{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:2px solid var(--ink);flex-direction:column;padding:6px 10px}
+  .stepper.open{display:flex}.step{text-align:left;padding:12px;min-height:48px;border-bottom:0;border-left:4px solid transparent}
+  .two,.advice{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}
+  .rows>li{grid-template-columns:84px minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start}
+  .habit{grid-template-columns:1fr;gap:10px}.costbar .btn{width:100%}.head .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="note"><div class="wrap">Clickable mockup with made-up recordings and drawn pictures. Purple labels show which of your criteria each part covers; they are not in the app.</div></div>
+<header class="masthead"><div class="wrap">
+  <span class="brand"><svg width="27" height="27" viewBox="0 0 27 27" aria-hidden="true"><rect x="1.5" y="4.5" width="24" height="18" rx="3" fill="none" stroke="#16213A" stroke-width="2.4"/><path d="M8 17c1-7 10-8 11-3s-8 6-9 1" fill="none" stroke="#F5B700" stroke-width="2.8" stroke-linecap="round"/></svg>EdgeView</span>
+  <span class="nav-here" id="here">Recordings</span>
+  <button class="btn sm menu-btn" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav class="stepper" id="nav" aria-label="Screens">
+    <button class="step" data-go="1" aria-current="page"><span class="step-label">Recordings</span></button>
+    <button class="step" data-go="2"><span class="step-label">New review</span></button>
+    <button class="step" data-go="3"><span class="step-label">Check pictures</span></button>
+    <button class="step" data-go="4"><span class="step-label">Review</span></button>
+    <button class="step" data-go="5"><span class="step-label">Habits</span></button>
+    <button class="step" data-go="6"><span class="step-label">Settings</span></button>
+  </nav>
+</div></header>
+<main><div class="wrap">
+
+<section class="screen on" data-screen="1">
+  <div class="head"><div><h1>Recordings and reviews</h1><p>Everything you have added, newest first.</p></div><button class="btn primary" data-go="2">Add a recording</button></div>
+  <div><span class="ac">AC 12 · past reviews, filter</span><span class="ac">AC 13 · delete</span><span class="ac">AC 14 · Keep</span></div>
+  <div class="f" style="max-width:290px"><label class="l" for="filter">Activity</label><select class="in" id="filter"><option value="">All activities</option><option>Poker</option><option>Pickleball</option><option>Salsa</option></select></div>
+  <ul class="rows" id="lib"></ul>
+</section>
+
+<section class="screen" data-screen="2">
+  <div class="head"><div><h1>New review</h1><p>Add a finished recording and say what it is.</p></div></div>
+  <div class="panel">
+    <h2>1. The recording</h2><p></p><span class="ac">AC 2 · upload</span><span class="ac">AC 3 · record the screen</span>
+    <div id="rec-pick"><div class="two">
+      <div><button class="btn" id="up" style="width:100%">Upload a video</button><p class="why">MP4, MOV or WebM, up to 3 hours or 4 GB. <button class="link" id="badfile">See a refused file</button></p></div>
+      <div id="screenrec"><button class="btn" id="rec" style="width:100%">Record my screen</button><p class="why">Choose a browser tab, a window or the whole screen. Nothing to install.</p></div>
+    </div></div>
+    <div class="state no" id="bad" hidden><h2>That file can't be used</h2><p>"score-sheet.pdf" isn't a video. Choose an MP4, MOV or WebM file.</p></div>
+    <div class="state run" id="recing" hidden><h2>Recording your screen <span id="clock">0:00</span></h2><p>Play as usual. Stop when the game ends.</p><p><button class="btn" id="stop">Stop recording</button></p></div>
+    <div class="state run" id="uping" hidden><h2>Uploading friday-game.mp4</h2><div class="bar"><i id="upbar"></i></div><p id="uptxt">0 of 212 MB</p></div>
+    <div class="state ok" id="got" hidden><h2>Recording ready</h2><p><span id="gotname">friday-game.mp4</span>, 48 minutes. <button class="link" id="again">Remove</button></p></div>
+  </div>
+  <div class="panel">
+    <h2>2. What it shows</h2><p></p><span class="ac">AC 4 · any activity, who is you, note, short section</span>
+    <div class="two">
+      <div class="f need"><label class="l" for="act">Activity <span class="tag">Required</span></label><input class="in" id="act" list="acts" placeholder="Any game, sport or skill" autocomplete="off"><datalist id="acts"><option>Poker<option>Pickleball<option>Salsa</datalist><p class="why">Type anything. Ones you have used before are offered.</p></div>
+      <div class="f need"><label class="l" for="who">Which one is you? <span class="tag">Required</span></label><input class="in" id="who" placeholder="A name, seat or shirt color"></div>
+    </div>
+    <div class="f"><label class="l" for="nt">Note for the coach <span class="opt">(optional)</span></label><textarea class="in" id="nt" placeholder="What you want help with"></textarea></div>
+    <div class="f"><label class="choice" style="margin:0"><input type="checkbox" id="phys"><span>This is a long recording of a physical activity<small>Pick the short section to review, up to 2 minutes.</small></span></label>
+      <div id="sect" hidden><div class="strip" id="strip" aria-hidden="true"></div><div class="two"><div><label class="l" for="sf">From</label><input class="in" id="sf" value="12:30"></div><div><label class="l" for="st">To</label><input class="in" id="st" value="13:45"></div></div></div></div>
+    <button class="btn primary" id="next2" disabled>Pick the pictures</button><p class="why" id="why2">Add a recording first.</p>
+  </div>
+</section>
+
+<section class="screen" data-screen="3">
+  <div class="head"><div><h1>Check the pictures</h1><p>Poker, Friday game. These are the pictures the coach will see. Nothing has been sent yet.</p></div></div>
+  <div><span class="ac">AC 5 · pictures and cost before anything is sent</span><span class="ac">AC 15 · monthly limit</span></div>
+  <div class="grid" id="shots"></div>
+  <div class="costbar"><div><b id="est">$0.62</b> estimated for <span id="cnt">48</span> pictures<div class="meta">$3.42 of your $10.00 limit used in December</div></div><div><button class="btn primary" id="start">Send pictures and start review</button></div></div>
+</section>
+
+<section class="screen" data-screen="4">
+  <div class="state run" id="running" hidden><h2>Reviewing your Friday game</h2><div class="bar"><i id="rvbar"></i></div><p id="rvtxt">Reading the pictures. You can leave this page.</p></div>
+  <div class="state no" id="failed" hidden><h2>The review didn't finish</h2><p>The AI service was too busy to answer. Your recording and pictures are saved, and this try cost nothing.</p><p><button class="btn primary" id="retry">Try again</button></p></div>
+  <div id="done">
+    <div class="head"><div><h1>Poker, Friday game</h1><p>12/18/2026 · 48 minutes · you are "Seat 4" · cost $0.58</p></div><button class="btn sm" id="showfail">See a failed review</button></div>
+    <div><span class="ac">AC 6 · background review, retry</span><span class="ac">AC 7 · summary and decisions</span><span class="ac">AC 8 · Right, Wrong, Obvious</span><span class="ac">AC 15 · cost</span></div>
+    <p style="font-size:19px;max-width:66ch">You finished $86 down. Three decisions cost you the most: a fold on the last card when the price was very good, an expensive call for a flush, and calls with weak hands from the small blind. Your raises before the flop were well chosen.</p>
+    <div id="advice"></div>
+    <div class="panel" style="background:var(--wash)"><h2>What the coach couldn't tell</h2><ul style="margin:9px 0 0;padding-left:21px"><li>What the other players held when they folded.</li><li>Whether Seat 2 usually bets small with strong hands. Only one such hand is in this recording.</li></ul></div>
+  </div>
+</section>
+
+<section class="screen" data-screen="5">
+  <div class="head"><div><h1>Habits</h1><p>What keeps coming back, and whether it is changing.</p></div></div>
+  <span class="ac">AC 11 · repeating habits and trend</span>
+  <div class="f" style="max-width:290px"><label class="l" for="hf">Activity</label><select class="in" id="hf"><option>Poker</option><option>Pickleball</option><option>Salsa</option></select></div>
+  <div id="habits"></div>
+</section>
+
+<section class="screen" data-screen="6">
+  <div class="head"><div><h1>Settings</h1></div></div>
+  <div class="panel"><h2>AI key</h2><p></p><span class="ac">AC 16 · your key by default, or BMA's key</span>
+    <label class="choice"><input type="radio" name="k" value="own" checked><span>My own Claude key<small>You pay Anthropic directly. This is the default.</small></span></label>
+    <label class="choice"><input type="radio" name="k" value="bma"><span>BuildMyApp's key, $19 a month<small>Includes 10 reviews a month. At 10, reviews pause until the 1st. There is never an extra charge.</small></span></label>
+    <div id="own"><label class="l" for="key">Claude key</label><p class="meta" id="saved">Saved and working. Ends in 7Qx2.</p><div style="display:flex;gap:8px"><input class="in" id="key" type="password" placeholder="Paste a new key to replace it" autocomplete="off"><button class="btn" id="sh" type="button" aria-label="Show Claude key">Show</button></div></div>
+    <p class="meta" id="bma" hidden>4 of 10 reviews used in December.</p>
+  </div>
+  <div class="panel"><h2>Limits</h2><p></p><span class="ac">AC 14 · automatic delete</span><span class="ac">AC 15 · monthly limit</span>
+    <div class="two"><div class="f"><label class="l" for="lim">Most to spend on AI each month, in dollars</label><input class="in" id="lim" inputmode="decimal" value="10.00"><p class="why">$3.42 used in December. A review that would pass the limit won't start.</p></div>
+    <div class="f"><label class="l" for="days">Delete recordings after this many days</label><input class="in" id="days" inputmode="numeric" value="30"><p class="why">Reviews and their pictures stay. Recordings marked Keep are never deleted this way.</p></div></div>
+    <button class="btn primary" id="save" disabled>Save settings</button><p class="why" id="whys">No changes to save yet.</p>
+  </div>
+  <div class="panel"><h2>Your privacy</h2><p></p><span class="ac">AC 1 · private to you</span><p style="margin:0;max-width:66ch">Only you can open your recordings, pictures and reviews. The only things that leave the app are the pictures you approve, with your activity, notes and past marks. They go to Anthropic, which makes Claude.</p></div>
+  <div class="panel"><h2>Sign out</h2><p></p><div class="acts" style="justify-content:flex-start"><button class="btn sm" data-toast="In the app, this opens the change password page.">Change password</button><button class="btn sm" data-toast="In the app, this signs you out.">Sign out</button></div></div>
+</section>
+</div></main>
+<dialog id="big" aria-label="Enlarged picture"><div class="in-d"><div class="dh"><h3 id="bigt"></h3><button class="btn sm" id="close">Close</button></div><div id="bigp"></div></div></dialog>
+<dialog id="ask" aria-label="Confirm delete" style="max-width:min(480px,94vw)"><div class="in-d"><h2 id="askt"></h2><p id="askb" style="margin-top:8px"></p><div class="acts"><button class="btn" id="askno">Cancel</button><button class="btn warn" id="askyes">Delete</button></div></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// ---- drawn pictures
+const card=(x,y,c)=>{const r=c[0]==='T'?'10':c[0],s=c[1],red='hd'.includes(s);return `<g transform="translate(${x} ${y})"><rect width="30" height="42" rx="3.5" fill="#fff"/><text x="15" y="19" font-size="17" font-weight="700" text-anchor="middle" fill="${red?'#B3342B':'#16213A'}">${r}</text><text x="15" y="36" font-size="16" text-anchor="middle" fill="${red?'#B3342B':'#16213A'}">${{h:'♥',d:'♦',s:'♠',c:'♣'}[s]}</text></g>`};
+const ring=(x,y,w,h)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="none" stroke="#F5B700" stroke-width="4" stroke-dasharray="${w*6}" transform="rotate(-5 ${x} ${y})"/>`;
+function poker({b=[],me=[],pot='',bet='',mark}){let g='<rect width="320" height="180" fill="#18302B"/><ellipse cx="160" cy="86" rx="142" ry="70" fill="#2B7355" stroke="#5C3A22" stroke-width="7"/>';
+ [[52,38],[160,14],[268,38],[268,134]].forEach((p,i)=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="13" fill="#DDE3EC"/><text x="${p[0]}" y="${p[1]+4}" font-size="11" text-anchor="middle" fill="#16213A">${i+1<4?i+1:5}</text>`);
+ b.forEach((c,i)=>g+=card(77+i*34,54,c)); me.forEach((c,i)=>g+=card(127+i*34,129,c));
+ g+=`<text x="160" y="117" font-size="13" font-weight="600" text-anchor="middle" fill="#fff">${pot}</text><text x="80" y="42" font-size="13" font-weight="600" fill="#FFE9A3">${bet}</text>`;
+ if(mark==='bet')g+=ring(103,38,43,15);if(mark==='me')g+=ring(159,150,48,27);if(mark==='pot')g+=ring(160,113,44,14);return g}
+function court(k=0){return `<rect width="320" height="180" fill="#2F6B8F"/><path d="M80 30H240L300 165H20Z" fill="#3F8A63" stroke="#fff" stroke-width="3"/><path d="M52 92H268M160 30V60M160 118V165M66 62H254M34 128H286" stroke="#fff" stroke-width="2.5"/><path d="M48 80H272" stroke="#16213A" stroke-width="4"/>${[[110,52],[205,50],[100+k*9,122],[212,128]].map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]-16}" r="6" fill="#F0D2B4"/><path d="M${p[0]} ${p[1]-10}v17l-7 14m7-14l7 14m-7-26l13 5" stroke="${i<2?'#DDE3EC':'#16213A'}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}<circle cx="${150+k*8}" cy="70" r="4" fill="#F5E960"/>`}
+function dance(){return `<rect width="320" height="180" fill="#3A2B4D"/><rect y="138" width="320" height="42" fill="#6B5140"/><g stroke-linecap="round" fill="none" stroke-width="9"><circle cx="133" cy="48" r="11" fill="#F0D2B4" stroke="none"/><path d="M133 62v44l-17 42m17-42l15 42m-15-76l38-6" stroke="#DDE3EC"/><circle cx="188" cy="54" r="11" fill="#D9A77E" stroke="none"/><path d="M188 68v38l-10 42m10-42l21 38m-21-70l-20-10m20 10l27-22" stroke="#E0654F"/></g>`}
+const svg=(g,alt)=>`<svg class="pic" viewBox="0 0 320 180" role="img" aria-label="${alt}">${g}</svg>`;
+const pb=(g,t)=>`<button class="picbtn" data-big="${t}" aria-label="Enlarge: ${t}">${svg(g,t)}</button>`;
+// ---- data
+const H={fold:{b:['Kd','9c','4s','7h','2d'],me:['Ks','Qs']},draw:{b:['Kh','6h','2c','Js'],me:['Ah','8h']},sb:{b:[],me:['Jd','7c']}};
+const ADV=[
+ {t:'Call the small bet on the last card',p:[[{...H.fold,pot:'Pot $90',bet:'Bets $30',mark:'bet'},'Hand 31, 41:07'],[{...H.fold,b:H.fold.b.slice(0,4),pot:'Pot $90'},'Hand 31, 40:32'],[{...H.fold,me:[],pot:'Pot $120'},'Hand 31, 41:15']],seen:'You held a pair of kings. Seat 1 bet $30 into a $90 pot, and you folded.',bet:'Call the $30.',why:'You were paying $30 to win $120. The call only has to be right one time in five, and a pair of kings wins more often than that against a bet this small.',s:'Fairly sure',m:'Right'},
+ {t:'Let the flush go when the price is this high',p:[[{...H.draw,pot:'Pot $40',bet:'Bets $40',mark:'pot'},'Hand 18, 22:51'],[{...H.draw,b:H.draw.b.slice(0,3),pot:'Pot $40'},'Hand 18, 22:20'],[{...H.draw,b:[...H.draw.b,'3c'],pot:'Pot $120'},'Hand 18, 23:04']],seen:'With one card to come, Seat 1 bet $40 into $40. You called, hoping for a fifth heart, and missed.',bet:'Fold.',why:'You needed to win one time in three to break even. Nine hearts give you about one in five, and an ace helps only sometimes.',s:'Very sure',m:'Obvious'},
+ {t:'Fold weak hands in the small blind',p:[[{...H.sb,pot:'Pot $9',bet:'Raises to $6',mark:'me'},'Hand 7, 9:14'],[{b:['Ac','9d','4h'],me:H.sb.me,pot:'Pot $14'},'Hand 7, 9:26'],[{b:[],me:['Td','6s'],pot:'Pot $9',bet:'Raises to $6'},'Hand 12, 15:02']],seen:'Seat 1 raised to $6. You added $5 with jack-seven in different suits, then folded on the next round. You did the same with ten-six in hand 12.',bet:'Fold before the first cards come down.',why:'You act first on every later round, so a weak hand is hard to play from this seat. These two calls cost $10.',s:'Fairly sure',m:''}];
+let LIB=[{n:'Friday game',a:'Poker',d:'12/18/2026',x:'48 minutes, reviewed, 3 decisions',g:poker({...H.fold,pot:'Pot $90'}),r:1,v:1},{n:'Doubles at the park',a:'Pickleball',d:'12/13/2026',x:'1:15 section, reviewed, 5 decisions',g:court(2),r:1,v:1,k:1},{n:'Tuesday class',a:'Salsa',d:'12/09/2026',x:'2:00 section, reviewed, 4 decisions',g:dance(),r:1,v:1},{n:'Online table',a:'Poker',d:'11/14/2026',x:'Recording deleted after 30 days, review kept',g:poker({...H.draw,pot:'Pot $40'}),r:1,v:0}];
+const HAB={Poker:[['Calling with weak hands from the small blind','Less',[5,4,2,2],['11/14','11/27','12/05','12/18']],['Folding to small bets on the last card','About the same',[2,1,2,2],['11/14','11/27','12/05','12/18']],['Paying too much for a flush','More',[0,1,1,3],['11/14','11/27','12/05','12/18']]],Pickleball:[['Standing tall while your partner hits','Less',[4,2],['11/30','12/13']]],Salsa:null};
+// ---- behaviour
+const NAMES=['','Recordings','New review','Check pictures','Review','Habits','Settings'];
+function go(n){$$('.screen').forEach(s=>s.classList.toggle('on',s.dataset.screen==n));$$('.step').forEach(b=>b.dataset.go==n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#here').textContent=NAMES[n];menu(false);scrollTo(0,0)}
+function menu(o){$('#nav').classList.toggle('open',o);$('#menu').setAttribute('aria-expanded',o)}
+let tt;function toast(m){$('#toast').textContent=m;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,3200)}
+function lib(){const f=$('#filter').value,L=LIB.filter(i=>!f||i.a===f);$('#lib').innerHTML=L.map(i=>{const k=LIB.indexOf(i);return `<li>${svg(i.g,i.a)}<div><h3>${i.r?`<button data-open="${k}">${i.n}</button>`:i.n}</h3><div class="meta">${i.a} · ${i.d}</div><div class="meta">${i.x}${i.k?' · <b>Keep</b>':''}</div></div><div class="acts">${i.v?`<button class="btn sm" data-keep="${k}">${i.k?'Stop keeping':'Keep'}</button><button class="btn sm warn" data-delrec="${k}">Delete recording</button>`:''}${i.r?`<button class="btn sm warn" data-delrev="${k}">Delete review</button>`:''}</div></li>`}).join('')||'<li style="display:block">No recordings for this activity yet.</li>'}
+function hab(){const h=HAB[$('#hf').value];$('#habits').innerHTML=h?h.map(x=>{const mx=Math.max(...x[2]);return `<div class="habit"><div><h3>${x[0]}</h3><p class="trend ${{Less:'down',More:'up'}[x[1]]||'same'}" style="margin:5px 0">${{Less:'Happening less',More:'Happening more'}[x[1]]||'About the same'}</p><div class="meta">Seen in reviews from ${x[3].filter((_,i)=>x[2][i]).join(', ')}</div></div><div class="spark" role="img" aria-label="Times seen in each review: ${x[2].join(', ')}">${x[2].map((v,i)=>`<span><i style="height:${v/mx*34}px"></i>${v} · ${x[3][i]}</span>`).join('')}</div></div>`}).join(''):'<div class="panel">One review so far. Habits appear after your second salsa review.</div>'}
+const S=[[{...H.sb,pot:'Pot $9',bet:'Raises to $6'},'9:14'],[{b:['Ac','9d','4h'],me:H.sb.me,pot:'Pot $14'},'9:26'],[{b:[],me:['Td','6s'],pot:'Pot $9'},'15:02'],[{...H.draw,b:H.draw.b.slice(0,3),pot:'Pot $40'},'22:20'],[{...H.draw,pot:'Pot $40',bet:'Bets $40'},'22:51'],[{...H.draw,b:[...H.draw.b,'3c'],pot:'Pot $120'},'23:04'],[{...H.fold,b:H.fold.b.slice(0,4),pot:'Pot $90'},'40:32'],[{...H.fold,pot:'Pot $90',bet:'Bets $30'},'41:07']];
+let off=new Set();function shots(){$('#shots').innerHTML=S.map((s,i)=>`<div class="shot ${off.has(i)?'off':''}">${pb(poker(s[0]),'Picture at '+s[1])}<div class="t"><span>${s[1]}${off.has(i)?', removed':''}</span><button class="x" data-rm="${i}" title="${off.has(i)?'Put this picture back':'Remove this picture'}" aria-label="${off.has(i)?'Put back':'Remove'} picture at ${s[1]}">${off.has(i)?'Undo':'✕'}</button></div></div>`).join('')+'<p class="meta" style="grid-column:1/-1;margin:0">Showing 8 of 48 in this mockup.</p>';const n=48-off.size;$('#cnt').textContent=n;$('#est').textContent='$'+(.14+n*.01).toFixed(2)}
+function adv(){$('#advice').innerHTML=ADV.map((a,i)=>`<article class="advice"><div class="pics">${a.p.map(p=>pb(poker(p[0]),p[1])).join('')}</div><div><h3>${i+1}. ${a.t}</h3><dl><dt>What happened</dt><dd>${a.seen}</dd><dt>Better choice</dt><dd class="better">${a.bet}</dd><dt>Why</dt><dd>${a.why}</dd></dl><p class="sure">How sure the coach is: <b>${a.s}</b></p><div class="marks" role="group" aria-label="Mark this advice">${['Right','Wrong','Obvious'].map(m=>`<button data-mk="${i}" data-m="${m}" aria-pressed="${a.m===m}">${m}</button>`).join('')}</div><div style="margin-top:9px"><label class="sr" for="n${i}">Note on this advice</label><input class="in" id="n${i}" placeholder="Add a note (optional)"></div><p class="why">${a.m?'Saved. Your next poker review will use this.':'Your marks and notes guide your next poker review.'}</p></div></article>`).join('')}
+let got=false;function gate(){const a=$('#act').value.trim(),w=$('#who').value.trim();$('#act').closest('.f').classList.toggle('need',!a);$('#who').closest('.f').classList.toggle('need',!w);const m=!got?'Add a recording first.':!a?'Type the activity.':!w?'Say which one is you.':'';$('#next2').disabled=!!m;$('#why2').textContent=m||'You will see the pictures and the cost before anything is sent.'}
+function show(id){['rec-pick','bad','recing','uping','got'].forEach(x=>$('#'+x).hidden=x!==id&&!(id==='bad'&&x==='rec-pick'))}
+function ready(n){$('#gotname').textContent=n;got=true;show('got');gate()}
+let t1,sec;
+$('#up').onclick=()=>{show('uping');let p=0;t1=setInterval(()=>{p=Math.min(100,p+7);$('#upbar').style.width=p+'%';$('#uptxt').textContent=Math.round(p*2.12)+' of 212 MB';if(p===100){clearInterval(t1);ready('friday-game.mp4')}},130)};
+$('#rec').onclick=()=>{show('recing');sec=0;$('#clock').textContent='0:00';t1=setInterval(()=>{sec++;$('#clock').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},1000)};
+$('#stop').onclick=()=>{clearInterval(t1);ready('Screen recording')};$('#badfile').onclick=()=>show('bad');$('#again').onclick=()=>{got=false;show('rec-pick');gate()};
+if(!navigator.mediaDevices?.getDisplayMedia&&matchMedia('(pointer:coarse)').matches)$('#screenrec').hidden=true;
+$('#strip').innerHTML=Array.from({length:12},(_,i)=>`<div class="${i===4||i===5?'sel':''}"><svg viewBox="60 20 200 150" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">${court(i%4)}</svg></div>`).join('');
+$('#phys').onchange=e=>$('#sect').hidden=!e.target.checked;['act','who'].forEach(i=>$('#'+i).oninput=gate);
+$('#next2').onclick=()=>go(3);
+function run(){go(4);$('#done').hidden=true;$('#failed').hidden=true;$('#running').hidden=false;let p=0;clearInterval(t1);t1=setInterval(()=>{p+=5;$('#rvbar').style.width=p+'%';if(p>45)$('#rvtxt').textContent='Checking each decision. You can leave this page.';if(p>=100){clearInterval(t1);$('#running').hidden=true;$('#done').hidden=false;$('#rvtxt').textContent='Reading the pictures. You can leave this page.'}},150)}
+$('#start').onclick=run;$('#retry').onclick=run;$('#showfail').onclick=()=>{$('#done').hidden=true;$('#failed').hidden=false};
+$('#menu').onclick=()=>menu(!$('#nav').classList.contains('open'));
+document.onkeydown=e=>{if(e.key==='Escape')menu(false)};
+let del;function ask(t,b,f){$('#askt').textContent=t;$('#askb').textContent=b;del=f;$('#ask').showModal()}
+$('#askno').onclick=()=>$('#ask').close();$('#askyes').onclick=()=>{del();$('#ask').close();lib()};$('#close').onclick=()=>$('#big').close();
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(!e.target.closest('#nav'))menu(false);return}const d=b.dataset;
+ if(d.go)go(d.go);if(d.toast)toast(d.toast);
+ if(d.big){$('#bigt').textContent=d.big;$('#bigp').innerHTML=b.innerHTML;$('#big').showModal()}
+ if(d.rm){off.has(+d.rm)?off.delete(+d.rm):off.add(+d.rm);shots()}
+ if(d.mk){const a=ADV[d.mk],n=$('#n'+d.mk).value;a.m=a.m===d.m?'':d.m;adv();$('#n'+d.mk).value=n}
+ if(d.open){if(LIB[d.open].n==='Friday game')go(4);else toast('This mockup shows one full review: the Friday poker game.')}
+ if(d.keep){LIB[d.keep].k^=1;lib()}
+ if(d.delrec){const i=LIB[d.delrec];ask('Delete this recording?',`"${i.n}" will be removed from storage for good. Its review and pictures stay.`,()=>{i.v=0;i.k=0;i.x='Recording deleted, review kept'})}
+ if(d.delrev){const i=LIB[d.delrev];ask('Delete this review?',`The review of "${i.n}", its pictures, marks and notes will be removed for good.`,()=>{i.r=0;i.x=i.v?'Not reviewed':'';if(!i.v)LIB=LIB.filter(x=>x!==i)})}
+});
+$('#filter').onchange=lib;$('#hf').onchange=hab;
+$('#sh').onclick=()=>{const p=$('#key').type==='password';$('#key').type=p?'text':'password';$('#sh').textContent=p?'Hide':'Show';$('#sh').setAttribute('aria-label',(p?'Hide':'Show')+' Claude key')};
+let init;const vals=()=>[$('[name=k]:checked').value,$('#key').value,$('#lim').value,$('#days').value].join('|');
+function sg(){$('#own').hidden=$('[name=k]:checked').value==='bma';$('#bma').hidden=!$('#own').hidden;const l=$('#lim').value.trim(),d=$('#days').value.trim();const m=vals()===init?'No changes to save yet.':!/^\d+(\.\d{1,2})?$/.test(l)?'Enter the monthly limit in dollars.':!/^[1-9]\d*$/.test(d)?'Enter a whole number of days.':'';$('#save').disabled=!!m;$('#whys').textContent=m||($('[name=k]:checked').value==='bma'?"BuildMyApp's key adds $19.00 a month to your hosting.":'')}
+$$('[data-screen="6"] input').forEach(i=>i.addEventListener('input',sg));
+$('#save').onclick=()=>{if($('#key').value)$('#saved').textContent='Saved and working. Ends in '+$('#key').value.slice(-4)+'.';$('#key').value='';$('#key').type='password';$('#sh').textContent='Show';init=vals();sg();toast('Settings saved')};
+lib();hab();shots();adv();gate();init=vals();sg();
+</script>
+</body>
+</html>
