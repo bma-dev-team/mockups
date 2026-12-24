@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAIA - proposal mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17332E; --muted:#56706A; --glass:#DCEAE5; --glass-deep:#A9C5BC;
+  --paper:#FFFFFF; --act:#0B6B5C; --hold:#F2B705; --hold-tint:#FFF6D6;
+  --prompt:#E6F0FB; --prompt-edge:#306CC0; --bad:#B3261E;
+  --face:"Schibsted Grotesk",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:400 16px/1.5 var(--face);color:var(--ink);background:var(--glass)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--prompt-edge);outline-offset:2px}
+[hidden]{display:none!important}
+.masthead{background:var(--paper);border-bottom:1px solid var(--glass-deep)}
+.masthead-row,.stepper,main{max-width:1240px;margin:0 auto;padding-left:28px;padding-right:28px}
+.masthead-row{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;padding-top:16px}
+.masthead h1{font-weight:800;font-size:28px;letter-spacing:-.03em;margin:0}
+.masthead p{margin:0;color:var(--muted);font-size:14px}
+.stepper{display:flex;gap:24px;padding-top:8px;overflow-x:auto}
+.step{background:none;border:0;border-bottom:4px solid transparent;padding:8px 0 10px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.step.active{color:var(--ink);border-color:var(--act)}
+.step-label{font-weight:700}
+main{padding-top:28px;padding-bottom:64px}
+.ac{display:inline-block;font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--glass-deep);border-radius:4px;padding:0 6px;background:var(--paper);white-space:nowrap}
+.screen h2{font-weight:800;font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
+.lead{margin:0 0 20px;max-width:68ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+.sheet{background:var(--paper);border-radius:6px;padding:20px 22px;margin-bottom:16px}
+.sheet h3{margin:0 0 6px;font-size:18px;font-weight:700}
+.sheet p{margin:0 0 10px}
+label,legend{font-weight:700;display:block;margin:12px 0 4px;padding:0}
+fieldset{border:0;margin:0;padding:0}
+.opt{font-weight:400;display:flex;gap:10px;margin:6px 0;align-items:flex-start}
+.opt input{margin-top:5px}
+.opt b{display:block}
+input[type=text],input[type=password],input[type=email],textarea{width:100%;border:1px solid var(--muted);border-radius:4px;padding:8px 10px;background:#fff}
+textarea{min-height:96px;resize:vertical}
+::placeholder{color:#8FA59F}
+.need{background:var(--prompt);border-color:var(--prompt-edge)}
+.tag{font-size:12px;font-weight:700;color:var(--prompt-edge);margin-left:6px}
+.btn{border:1px solid var(--act);background:var(--act);color:#fff;font-weight:700;border-radius:4px;padding:8px 16px;cursor:pointer}
+.btn.plain{background:#fff;color:var(--act)}
+.btn:disabled{background:#D5DEDB;border-color:#D5DEDB;color:#5F736D;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.why{font-size:14px;color:var(--muted);margin:6px 0 0!important}
+.link{background:none;border:0;color:var(--act);text-decoration:underline;cursor:pointer;padding:2px 4px}
+/* the hold line: work stops here until the person says so */
+.record{list-style:none;margin:0;padding:0 0 0 22px;border-left:4px solid var(--act)}
+.record li{padding:5px 0}
+.record small{color:var(--muted);display:block}
+.hold{margin:0 0 16px;background:var(--hold-tint);border-top:8px solid var(--hold);padding:16px 22px 18px}
+.hold h3{margin:0 0 6px;font-size:20px;font-weight:800}
+.hold p{margin:0 0 8px}
+.done{background:#E3F3EA;border-top:8px solid #2B7D50;padding:16px 22px;margin:0 0 16px}
+.done h3{margin:0 0 4px}.done p{margin:0}
+.stopped{background:#FBE9E7;border-top:8px solid var(--bad);padding:16px 22px;margin:0 0 16px}
+.stopped h3{margin:0 0 4px}.stopped p{margin:0}
+.edge{background:#fff;border:1px solid var(--muted);border-radius:8px;overflow:hidden;position:sticky;top:16px}
+.edge-bar{background:#E9EFED;padding:8px 12px;display:flex;gap:12px;align-items:center;font-size:14px}
+.edge-bar span{background:#fff;border-radius:12px;padding:2px 12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.page{padding:22px 24px;font-family:Georgia,serif}
+.page h4{font-size:22px;margin:0 0 12px;font-weight:400}
+.pf{border:1px solid #BBB;padding:8px 10px;margin:2px 0 12px;min-height:40px;white-space:pre-wrap}
+.pf.now{outline:3px solid var(--hold)}
+.fake{display:inline-block;border:1px solid #777;padding:6px 14px;color:#444}
+.edge-note{font-size:14px;color:var(--muted);margin:8px 0 0}
+.ladder{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.ladder li{background:var(--paper);border-top:6px solid var(--glass-deep);padding:10px 12px;font-size:15px}
+.ladder li b{display:block}
+.ladder .past{border-color:var(--act)} .ladder .now{border-color:var(--hold)}
+.say{padding:8px 12px;margin:0 0 8px;border-radius:4px;background:#EEF3F1}
+.say.me{background:var(--glass);margin-left:32px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:14px;color:var(--muted);font-weight:500}
+th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--glass);vertical-align:top}
+.mask{display:flex;gap:8px}.mask input{flex:1;min-width:0}
+@media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.masthead-row,.stepper,main{padding-left:16px;padding-right:16px}.edge{position:static}.ladder li{font-size:13px;padding:8px 6px}td .src{display:none}}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-row"><h1>MAIA</h1><p>My AI Assistant. Proposal mockup with made-up people and sites; nothing here is connected.</p></div>
+  <nav class="stepper" aria-label="Screens">
+    <button class="step active" data-go="1" aria-current="page"><span class="step-label">New task</span></button>
+    <button class="step" data-go="2"><span class="step-label">Working</span></button>
+    <button class="step" data-go="3"><span class="step-label">Getting help</span></button>
+    <button class="step" data-go="4"><span class="step-label">What MAIA knows</span></button>
+    <button class="step" data-go="5"><span class="step-label">Settings</span></button>
+  </nav>
+</header>
+<main>
+
+<section class="screen" data-screen="1">
+  <h2>What would you like done?</h2>
+  <p class="lead">Name the site and the result you want. MAIA opens its own browser window and works there. <span class="ac">AC 1</span> <span class="ac">AC 11</span></p>
+  <div class="cols">
+    <div class="sheet">
+      <label for="goal">Your task <span class="tag" id="goalTag">Required</span></label>
+      <textarea id="goal" class="need" placeholder="Describe the task and the site"></textarea>
+      <fieldset>
+        <legend>Before MAIA sends anything <span class="ac">AC 2</span></legend>
+        <label class="opt"><input type="radio" name="perm" value="ask" checked><span><b>Ask me each time</b>You see the exact text and approve it.</span></label>
+        <label class="opt"><input type="radio" name="perm" value="ahead"><span><b>Go ahead for this task</b>MAIA still asks before a payment, a deletion or agreeing to legal terms.</span></label>
+      </fieldset>
+      <div class="row"><button class="btn" id="start" disabled>Start task</button></div>
+      <p class="why" id="startWhy">Describe the task to start.</p>
+    </div>
+    <div class="sheet">
+      <h3>Tasks like these</h3>
+      <p>Choose one to try the mockup.</p>
+      <p><button class="link" data-eg="On harborlist.example, complete my seller profile and create one listing for bookkeeping clean-up.">Complete a profile and one listing on a marketplace</button></p>
+      <p><button class="link" data-eg="On cityparks.example, apply for a picnic shelter permit for 05/16/2027.">Apply for a permit on a city website</button></p>
+      <p><button class="link" data-eg="On brightline-internet.example, find out why my bill went up and ask for the old rate.">Ask an internet provider about a bill</button></p>
+    </div>
+  </div>
+</section>
+
+<section class="screen" data-screen="2" hidden>
+  <h2>Setting up your Harborlist profile</h2>
+  <p class="lead">MAIA works in the browser window on the right. It stops at the yellow line whenever it needs you.</p>
+  <div class="cols">
+    <div>
+      <div class="hold" id="h-sign"><h3>Sign in to Harborlist</h3><p>Type your password in the browser window yourself. MAIA does not read or save it. <span class="ac">AC 3</span></p><button class="btn" data-next="h-ask">I have signed in</button></div>
+      <div class="hold" id="h-ask" hidden><h3>How soon can you reply to a new customer?</h3><p>Harborlist asks for this and MAIA has no answer saved. <span class="ac">AC 4</span></p>
+        <label for="ans">Your answer <span class="tag" id="ansTag">Required</span></label><input id="ans" type="text" class="need" placeholder="Type your answer">
+        <div class="row"><button class="btn" id="ansBtn" disabled>Save answer</button></div><p class="why" id="ansWhy">Type an answer to save it. MAIA will not ask this again.</p></div>
+      <div class="hold" id="h-ok" hidden><h3>Send this profile to Harborlist?</h3><p>Nothing has been sent yet. You can edit the text. <span class="ac">AC 2</span></p>
+        <label for="draft">About you</label><textarea id="draft" style="min-height:130px">I help small shops get their books back in order. In twelve years I have cleaned up accounts for cafes, salons and repair shops, and I explain what I find in plain words.</textarea>
+        <div class="row"><button class="btn" data-next="h-done">Approve and send</button><button class="btn plain" data-next="h-stop">Stop task</button></div></div>
+      <div class="done" id="h-done" hidden><h3>Profile sent</h3><p>Harborlist shows it as saved. Next, MAIA drafts your listing and asks before sending it.</p></div>
+      <div class="stopped" id="h-stop" hidden><h3>Task stopped</h3><p>Nothing was sent to Harborlist. Start the task again from New task.</p></div>
+      <div class="sheet"><h3>What MAIA has done</h3>
+        <ol class="record" id="rec"><li>Opened harborlist.example<small>12/24/2026, 10:02 AM</small></li></ol></div>
+    </div>
+    <div>
+      <div class="edge"><div class="edge-bar"><b>MAIA's browser</b><span>harborlist.example/profile</span></div>
+        <div class="page"><h4 id="pgT">Sign in to Harborlist</h4>
+          <div id="pgSign">Email<div class="pf"></div>Password<div class="pf"></div><span class="fake">Sign in</span></div>
+          <div id="pgForm" hidden>Name<div class="pf">Dana Reyes</div>Trade<div class="pf">Bookkeeping</div>Reply time<div class="pf now" id="pgReply"></div>About you<div class="pf" id="pgAbout"></div><span class="fake">Save profile</span></div>
+        </div></div>
+      <p class="edge-note">A separate Microsoft Edge window, kept apart from your everyday browsing. <span class="ac">AC 3</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="screen" data-screen="3" hidden>
+  <h2>Your bill went up and MAIA is finding out why</h2>
+  <p class="lead">MAIA tries four places in order and asks you before each next one. A place the site does not have is skipped. <span class="ac">AC 6</span></p>
+  <ol class="ladder" id="ladder"><li><b>Help pages</b><span></span></li><li><b>Chatbot</b><span></span></li><li><b>Live chat or ticket</b><span></span></li><li><b>Email</b><span></span></li></ol>
+  <div class="cols">
+    <div id="helpBox"></div>
+    <div class="sheet"><h3>What was said</h3><div id="talk"></div></div>
+  </div>
+</section>
+
+<section class="screen" data-screen="4" hidden>
+  <h2>What MAIA knows about you</h2>
+  <p class="lead">MAIA looks here before it asks you anything. It stays on this computer and is here when you restart. <span class="ac">AC 4</span> <span class="ac">AC 5</span> <span class="ac">AC 10</span></p>
+  <div class="cols">
+    <div class="sheet"><h3>Facts</h3>
+      <table><thead><tr><th>Fact</th><th class="src">From</th><th></th></tr></thead><tbody id="facts">
+        <tr><td><b>Trade</b><br><span>Bookkeeping</span></td><td class="src">resume.pdf<br>12/22/2026</td><td><button class="link" data-edit>Change</button><button class="link" data-del>Remove</button></td></tr>
+        <tr><td><b>Years of experience</b><br><span>12</span></td><td class="src">resume.pdf<br>12/22/2026</td><td><button class="link" data-edit>Change</button><button class="link" data-del>Remove</button></td></tr>
+        <tr><td><b>Working days</b><br><span>Monday to Thursday</span></td><td class="src">Your answer<br>12/23/2026</td><td><button class="link" data-edit>Change</button><button class="link" data-del>Remove</button></td></tr>
+      </tbody></table></div>
+    <div class="sheet"><h3>Files</h3><p>PDF, Word, text and CSV files MAIA can draw on.</p>
+      <table><tbody id="files"><tr><td>resume.pdf</td><td><button class="link" data-del aria-label="Remove resume.pdf">Remove</button></td></tr><tr><td>services-and-rates.docx</td><td><button class="link" data-del aria-label="Remove services-and-rates.docx">Remove</button></td></tr></tbody></table>
+      <div class="row"><button class="btn" id="addFile">Add a file</button></div></div>
+  </div>
+</section>
+
+<section class="screen" data-screen="5" hidden>
+  <h2>Settings</h2>
+  <p class="lead">Keys and passwords are encrypted for your Windows account. Another account on this computer cannot read them. <span class="ac">AC 9</span></p>
+  <div class="cols">
+    <div class="sheet"><h3>AI service <span class="ac">AC 8</span></h3><p>You pay the company you choose. The pages MAIA works on, and the facts a task needs, are sent to it.</p>
+      <fieldset><legend>Use</legend>
+        <label class="opt"><input type="radio" name="ai" value="Claude" checked><span>Claude, from Anthropic</span></label>
+        <label class="opt"><input type="radio" name="ai" value="OpenAI"><span>OpenAI</span></label></fieldset>
+      <label for="key"><span id="keyName">Claude</span> key <span class="tag">Required</span></label>
+      <div class="mask"><input id="key" class="need" type="password" placeholder="Paste your key" autocomplete="off"><button class="btn plain" data-show="key" aria-label="Show the AI key">Show</button></div>
+      <div class="row"><button class="btn" data-save="key" disabled>Save key</button></div><p class="why">Paste a key to save it.</p></div>
+    <div class="sheet"><h3>Email for asking for help <span class="ac">AC 7</span></h3><p>MAIA sends from your own address, after you approve the message. Gmail, Yahoo Mail and other accounts that accept an app password.</p>
+      <label for="em">Email address <span class="tag">Required</span></label><input id="em" class="need" type="email" placeholder="Your email address">
+      <label for="pw">App password <span class="tag">Required</span></label>
+      <div class="mask"><input id="pw" class="need" type="password" placeholder="From your email provider" autocomplete="off"><button class="btn plain" data-show="pw" aria-label="Show the app password">Show</button></div>
+      <div class="row"><button class="btn" data-save="em,pw" disabled>Save email</button></div><p class="why">Enter an address and an app password to save.</p></div>
+  </div>
+</section>
+</main>
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+  function go(n){$$('.screen').forEach(function(s){s.hidden=s.dataset.screen!==String(n)});
+    $$('.step').forEach(function(b){var on=b.dataset.go===String(n);b.classList.toggle('active',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});scrollTo(0,0)}
+  $$('.step').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+  function busy(b,t,f){var o=b.textContent;b.disabled=true;b.textContent=t;setTimeout(function(){b.textContent=o;b.disabled=false;f()},700)}
+  function need(el,tag){var ok=!!el.value.trim();el.classList.toggle('need',!ok);if(tag)tag.hidden=ok;return ok}
+
+  var goal=$('#goal');
+  function goalCheck(){var ok=need(goal,$('#goalTag'));$('#start').disabled=!ok;$('#startWhy').textContent=ok?'MAIA opens its browser window and begins.':'Describe the task to start.'}
+  goal.oninput=goalCheck;
+  $$('[data-eg]').forEach(function(b){b.onclick=function(){goal.value=b.dataset.eg;goalCheck()}});
+  $('#start').onclick=function(){busy(this,'Starting...',function(){go(/bill|internet/i.test(goal.value)?3:2)})};
+
+  var parts=['h-sign','h-ask','h-ok','h-done','h-stop'];
+  function log(t){var li=document.createElement('li');li.textContent=t;$('#rec').appendChild(li)}
+  function hold(id){parts.forEach(function(p){$('#'+p).hidden=p!==id});
+    if(id==='h-ask'){log('You signed in');log('Filled in your name and trade from what MAIA knows');$('#pgT').textContent='Your seller profile';$('#pgSign').hidden=true;$('#pgForm').hidden=false}
+    if(id==='h-done'){$('#pgAbout').textContent=$('#draft').value;log('Sent your profile, with your approval')}
+    if(id==='h-stop')log('Stopped by you')}
+  $$('[data-next]').forEach(function(b){b.onclick=function(){busy(b,'Working...',function(){hold(b.dataset.next)})}});
+  $('#ans').oninput=function(){var ok=need(this,$('#ansTag'));$('#ansBtn').disabled=!ok};
+  $('#ansBtn').onclick=function(){busy(this,'Saving...',function(){var v=$('#ans').value.trim();$('#pgReply').textContent=v;$('#pgReply').classList.remove('now');log('Saved your answer: '+v);addFact('Reply time',v);hold('h-ok')})};
+
+  function wire(tr){var d=$('[data-del]',tr),e=$('[data-edit]',tr);if(d)d.onclick=function(){tr.remove()};
+    if(e)e.onclick=function(){var s=$('td span',tr),i=$('input',tr);if(i){if(!i.value.trim())return;s.textContent=i.value.trim();e.textContent='Change'}else{i=document.createElement('input');i.type='text';i.value=s.textContent;i.setAttribute('aria-label','New value');s.textContent='';s.appendChild(i);e.textContent='Save';i.focus()}}}
+  function addFact(k,v){var tr=document.createElement('tr');tr.innerHTML='<td><b></b><br><span></span></td><td class="src">Your answer<br>12/24/2026</td><td><button class="link" data-edit>Change</button><button class="link" data-del>Remove</button></td>';$('b',tr).textContent=k;$('span',tr).textContent=v;$('#facts').appendChild(tr);wire(tr)}
+  $$('#facts tr,#files tr').forEach(wire);
+  $('#addFile').onclick=function(){busy(this,'Adding...',function(){var tr=document.createElement('tr');tr.innerHTML='<td>client-comments.txt</td><td><button class="link" data-del aria-label="Remove client-comments.txt">Remove</button></td>';$('#files').appendChild(tr);wire(tr)})};
+
+  var steps=[
+    {t:'Ask the site\'s chatbot?',p:'The help pages explain rate changes but not yours. MAIA would type this in the chat:',m:'My bill went up this month. What changed on my plan?',b:'Approve and ask the chatbot',a:'Your promotional rate ended. I cannot change rates.'},
+    {t:'Move to live chat?',p:'The chatbot cannot change a rate. MAIA would type this to an agent:',m:'My promotional rate ended. Can you put me back on the old rate?',b:'Approve and start live chat',a:'Agent: I have to pass this to our billing team, and they answer by email.'},
+    {t:'Send an email from your address?',p:'The agent passed you to billing. MAIA would send this from dana@example.com:',m:'Hello, my promotional rate ended this month. Please restore it or tell me the best rate you can offer. Thank you, Dana Reyes',b:'Approve and send email',a:''}],at=0,mine=[];
+  function add(c,t){var d=document.createElement('div');d.className='say'+c;d.textContent=t;$('#talk').appendChild(d)}
+  function help(){
+    $$('#ladder li').forEach(function(li,i){li.className=i<=at?'past':(i===at+1?'now':'');$('span',li).textContent=i===0?'Read, no answer':(i<=at?(i===3?'Sent':'Asked'):(i===at+1?'Waiting for you':'Not needed yet'))});
+    var s=steps[at],x=$('#helpBox');
+    if(!s){x.innerHTML='<div class="done"><h3>Email sent</h3><p>Billing has your request. Everything said so far is saved with this task.</p></div>';return}
+    x.innerHTML='<div class="hold"><h3></h3><p></p><label for="hm">Message</label><textarea id="hm"></textarea><div class="row"><button class="btn"></button><button class="btn plain">Stop here</button></div></div>';
+    $('h3',x).textContent=s.t;$('p',x).textContent=s.p;$('#hm').value=s.m;var b=$('.btn',x);b.textContent=s.b;
+    $('.plain',x).onclick=function(){x.innerHTML='<div class="stopped"><h3>Stopped</h3><p>The next message was not sent. What was said so far is saved with this task.</p><div class="row"><button class="btn">Continue</button></div></div>';$('.btn',x).onclick=help};
+    $('#hm').oninput=function(){b.disabled=!need(this)};
+    b.onclick=function(){var v=$('#hm').value;busy(b,'Sending...',function(){add(' me',v);if(s.a)add('',s.a);at++;help()})}}
+  add('','Help page: "Rates can change when a promotion ends."');help();
+
+  $$('[data-show]').forEach(function(b){b.onclick=function(){var i=$('#'+b.dataset.show),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/^\w+/,s?'Hide':'Show'))}});
+  $$('[data-save]').forEach(function(b){var f=b.dataset.save.split(',').map(function(i){return $('#'+i)}),w=b.parentNode.nextElementSibling,w0=w.textContent;
+    function chk(){var ok=f.map(function(i){return need(i,$('label[for='+i.id+'] .tag'))&&i.checkValidity()}).every(Boolean);b.disabled=!ok;w.textContent=ok?'Ready to save.':($('#em').value&&!$('#em').checkValidity()&&f.length>1?'That email address is not complete.':w0)}
+    f.forEach(function(i){i.oninput=chk});
+    b.onclick=function(){busy(b,'Saving...',function(){b.disabled=true;w.textContent='Saved on this computer, encrypted.';f.forEach(function(i){if(i.type!=='email'){i.type='password';var s=$('[data-show='+i.id+']');s.textContent='Show'}})})}});
+  $$('input[name=ai]').forEach(function(r){r.onchange=function(){$('#keyName').textContent=r.value;$('#key').value='';$('#key').oninput()}});
+})();
+</script>
+</body>
+</html>
