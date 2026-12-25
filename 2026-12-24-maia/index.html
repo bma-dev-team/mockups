@@ -32,7 +32,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 main{padding-top:28px;padding-bottom:64px}
 .ac{display:inline-block;font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--glass-deep);border-radius:4px;padding:0 6px;background:var(--paper);white-space:nowrap}
 .screen h2{font-weight:800;font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
-.lead{margin:0 0 20px;max-width:68ch}
+.lead{margin:0 0 20px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
 .sheet{background:var(--paper);border-radius:6px;padding:20px 22px;margin-bottom:16px}
 .sheet h3{margin:0 0 6px;font-size:18px;font-weight:700}
@@ -45,14 +45,17 @@ fieldset{border:0;margin:0;padding:0}
 input[type=text],input[type=password],input[type=email],textarea{width:100%;border:1px solid var(--muted);border-radius:4px;padding:8px 10px;background:#fff}
 textarea{min-height:96px;resize:vertical}
 ::placeholder{color:#8FA59F}
-.need{background:var(--prompt);border-color:var(--prompt-edge)}
+input.need,textarea.need{background:var(--prompt);border-color:var(--prompt-edge)}
 .tag{font-size:12px;font-weight:700;color:var(--prompt-edge);margin-left:6px}
 .btn{border:1px solid var(--act);background:var(--act);color:#fff;font-weight:700;border-radius:4px;padding:8px 16px;cursor:pointer}
 .btn.plain{background:#fff;color:var(--act)}
 .btn:disabled{background:#D5DEDB;border-color:#D5DEDB;color:#5F736D;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .why{font-size:14px;color:var(--muted);margin:6px 0 0!important}
-.link{background:none;border:0;color:var(--act);text-decoration:underline;cursor:pointer;padding:2px 4px}
+.link{text-align:left;background:none;border:0;color:var(--act);text-decoration:underline;cursor:pointer;padding:2px 4px}
+.link:disabled{color:#5F736D;text-decoration:none;cursor:not-allowed}
+.saved{background:#E3F3EA;border-left:4px solid #2B7D50;padding:8px 12px!important;color:var(--ink)!important}
+details{margin:6px 0 0;font-size:14px}summary{cursor:pointer;color:var(--act)}details p{margin:4px 0 0}
 /* the hold line: work stops here until the person says so */
 .record{list-style:none;margin:0;padding:0 0 0 22px;border-left:4px solid var(--act)}
 .record li{padding:5px 0}
@@ -82,8 +85,10 @@ textarea{min-height:96px;resize:vertical}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font-size:14px;color:var(--muted);font-weight:500}
 th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--glass);vertical-align:top}
+.chk{font-weight:400;display:flex;gap:10px;margin:10px 0 0;align-items:flex-start}.chk input{margin-top:5px}
+.fact-priv{font-size:14px;margin:4px 0 0}
 .mask{display:flex;gap:8px}.mask input{flex:1;min-width:0}
-@media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.masthead-row,.stepper,main{padding-left:16px;padding-right:16px}.edge{position:static}.ladder li{font-size:13px;padding:8px 6px}td .src{display:none}}
+@media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.masthead-row,.stepper,main{padding-left:16px;padding-right:16px}.edge{position:static}.ladder li{font-size:13px;padding:8px 6px}td.src,th.src{display:none}}
 </style>
 </head>
 <body>
@@ -109,16 +114,15 @@ th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--glass);vertical-align
       <fieldset>
         <legend>Before MAIA sends anything <span class="ac">AC 2</span></legend>
         <label class="opt"><input type="radio" name="perm" value="ask" checked><span><b>Ask me each time</b>You see the exact text and approve it.</span></label>
-        <label class="opt"><input type="radio" name="perm" value="ahead"><span><b>Go ahead for this task</b>MAIA still asks before a payment, a deletion or agreeing to legal terms.</span></label>
+        <label class="opt"><input type="radio" name="perm" value="ahead"><span><b>Go ahead for this task</b>MAIA still asks before a payment, a deletion, agreeing to legal terms or each next step in getting help.</span></label>
       </fieldset>
       <div class="row"><button class="btn" id="start" disabled>Start task</button></div>
       <p class="why" id="startWhy">Describe the task to start.</p>
     </div>
     <div class="sheet">
       <h3>Tasks like these</h3>
-      <p>Choose one to try the mockup.</p>
+      <p>Choose one to try the mockup. It shows MAIA asking each time.</p>
       <p><button class="link" data-eg="On harborlist.example, complete my seller profile and create one listing for bookkeeping clean-up.">Complete a profile and one listing on a marketplace</button></p>
-      <p><button class="link" data-eg="On cityparks.example, apply for a picnic shelter permit for 05/16/2027.">Apply for a permit on a city website</button></p>
       <p><button class="link" data-eg="On brightline-internet.example, find out why my bill went up and ask for the old rate.">Ask an internet provider about a bill</button></p>
     </div>
   </div>
@@ -126,18 +130,18 @@ th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--glass);vertical-align
 
 <section class="screen" data-screen="2" hidden>
   <h2>Setting up your Harborlist profile</h2>
-  <p class="lead">MAIA works in the browser window on the right. It stops at the yellow line whenever it needs you.</p>
+  <p class="lead">MAIA works in its own browser window. It stops at the yellow line whenever it needs you.</p>
   <div class="cols">
     <div>
-      <div class="hold" id="h-sign"><h3>Sign in to Harborlist</h3><p>Type your password in the browser window yourself. MAIA does not read or save it. <span class="ac">AC 3</span></p><button class="btn" data-next="h-ask">I have signed in</button></div>
+      <div class="hold" id="h-sign"><h3>Sign in to Harborlist</h3><p>Type your password in the browser window yourself. MAIA stops reading the page until you have signed in, and it does not save your password. <span class="ac">AC 3</span></p><div class="row"><button class="btn" data-next="h-ask">I have signed in</button><button class="btn plain" data-next="h-stop">Stop task</button></div></div>
       <div class="hold" id="h-ask" hidden><h3>How soon can you reply to a new customer?</h3><p>Harborlist asks for this and MAIA has no answer saved. <span class="ac">AC 4</span></p>
         <label for="ans">Your answer <span class="tag" id="ansTag">Required</span></label><input id="ans" type="text" class="need" placeholder="Type your answer">
-        <div class="row"><button class="btn" id="ansBtn" disabled>Save answer</button></div><p class="why" id="ansWhy">Type an answer to save it. MAIA will not ask this again.</p></div>
-      <div class="hold" id="h-ok" hidden><h3>Send this profile to Harborlist?</h3><p>Nothing has been sent yet. You can edit the text. <span class="ac">AC 2</span></p>
-        <label for="draft">About you</label><textarea id="draft" style="min-height:130px">I help small shops get their books back in order. In twelve years I have cleaned up accounts for cafes, salons and repair shops, and I explain what I find in plain words.</textarea>
-        <div class="row"><button class="btn" data-next="h-done">Approve and send</button><button class="btn plain" data-next="h-stop">Stop task</button></div></div>
-      <div class="done" id="h-done" hidden><h3>Profile sent</h3><p>Harborlist shows it as saved. Next, MAIA drafts your listing and asks before sending it.</p></div>
-      <div class="stopped" id="h-stop" hidden><h3>Task stopped</h3><p>Nothing was sent to Harborlist. Start the task again from New task.</p></div>
+        <label class="chk"><input type="checkbox" id="ansPriv"><span>Keep this private. MAIA fills it in, and gives the AI only its name.</span></label><div class="row"><button class="btn" id="ansBtn" disabled>Save answer</button><button class="btn plain" data-next="h-stop">Stop task</button></div><p class="why" id="ansWhy">Type an answer to save it.</p></div>
+      <div class="hold" id="h-ok" hidden><h3>Send this profile to Harborlist?</h3><p>Nothing has been sent yet. When you approve, MAIA presses Save profile for you. <span class="ac">AC 2</span></p>
+        <label for="draft">About you</label><textarea id="draft" style="min-height:130px">I help small shops get their books back in order. In twelve years I have cleaned up accounts for cafes, salons and repair shops, and I explain what I find in plain words.</textarea><p class="why" id="okPriv">The form also has your date of birth. The AI has not seen it, so check it in the browser window.</p>
+        <div class="row"><button class="btn" id="okBtn" data-next="h-done">Approve and send</button><button class="btn plain" data-next="h-stop">Stop task</button></div><p class="why" id="okWhy" hidden>Type the text to send it.</p></div>
+      <div class="done" id="h-done" hidden><h3>Profile sent</h3><p>Harborlist shows it as saved. MAIA is drafting your listing now and will show it to you here before sending it.</p><p>Facts used: name, trade, years of experience, date of birth (private), reply time<span id="usedPriv" hidden> (private)</span>.</p><div class="row"><button class="btn plain" data-next="h-stop">Stop task</button></div></div>
+      <div class="stopped" id="h-stop" hidden><h3>Task stopped</h3><p><span id="stopSent">Nothing was sent to Harborlist.</span> Start it again from New task.</p></div>
       <div class="sheet"><h3>What MAIA has done</h3>
         <ol class="record" id="rec"><li>Opened harborlist.example<small>12/24/2026, 10:02 AM</small></li></ol></div>
     </div>
@@ -145,15 +149,15 @@ th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--glass);vertical-align
       <div class="edge"><div class="edge-bar"><b>MAIA's browser</b><span>harborlist.example/profile</span></div>
         <div class="page"><h4 id="pgT">Sign in to Harborlist</h4>
           <div id="pgSign">Email<div class="pf"></div>Password<div class="pf"></div><span class="fake">Sign in</span></div>
-          <div id="pgForm" hidden>Name<div class="pf">Dana Reyes</div>Trade<div class="pf">Bookkeeping</div>Reply time<div class="pf now" id="pgReply"></div>About you<div class="pf" id="pgAbout"></div><span class="fake">Save profile</span></div>
+          <div id="pgForm" hidden>Name<div class="pf">Dana Reyes</div>Trade<div class="pf">Bookkeeping</div>Date of birth<div class="pf">04/18/1984</div>Reply time<div class="pf now" id="pgReply"></div>About you<div class="pf" id="pgAbout"></div><span class="fake">Save profile</span></div>
         </div></div>
-      <p class="edge-note">A separate Microsoft Edge window, kept apart from your everyday browsing. <span class="ac">AC 3</span></p>
+      <p class="edge-note">A separate Microsoft Edge window, kept apart from your everyday browsing. MAIA covers your private facts and any passwords, card numbers or Social Security numbers it recognizes before the AI sees a page. It cannot recognize every private detail. <span class="ac">AC 3</span></p>
     </div>
   </div>
 </section>
 
 <section class="screen" data-screen="3" hidden>
-  <h2>Your bill went up and MAIA is finding out why</h2>
+  <h2>Why your internet bill went up</h2>
   <p class="lead">MAIA tries four places in order and asks you before each next one. A place the site does not have is skipped. <span class="ac">AC 6</span></p>
   <ol class="ladder" id="ladder"><li><b>Help pages</b><span></span></li><li><b>Chatbot</b><span></span></li><li><b>Live chat or ticket</b><span></span></li><li><b>Email</b><span></span></li></ol>
   <div class="cols">
@@ -164,15 +168,18 @@ th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--glass);vertical-align
 
 <section class="screen" data-screen="4" hidden>
   <h2>What MAIA knows about you</h2>
-  <p class="lead">MAIA looks here before it asks you anything. It stays on this computer and is here when you restart. <span class="ac">AC 4</span> <span class="ac">AC 5</span> <span class="ac">AC 10</span></p>
+  <p class="lead">MAIA looks here before it asks you anything. It is saved on this computer and is here when you restart. The AI gets only what a task needs. <span class="ac">AC 4</span> <span class="ac">AC 5</span> <span class="ac">AC 10</span></p>
   <div class="cols">
-    <div class="sheet"><h3>Facts</h3>
+    <div class="sheet"><h3>Facts</h3><p>MAIA fills in a private fact for you. MAIA gives the AI its name, not its value. Account numbers, PINs and dates of birth start as private.</p>
       <table><thead><tr><th>Fact</th><th class="src">From</th><th></th></tr></thead><tbody id="facts">
+        <tr><td><b>Name</b><br><span>Dana Reyes</span></td><td class="src">resume.pdf<br>12/22/2026</td><td><button class="link" data-edit>Change</button><button class="link" data-del>Remove</button></td></tr>
         <tr><td><b>Trade</b><br><span>Bookkeeping</span></td><td class="src">resume.pdf<br>12/22/2026</td><td><button class="link" data-edit>Change</button><button class="link" data-del>Remove</button></td></tr>
         <tr><td><b>Years of experience</b><br><span>12</span></td><td class="src">resume.pdf<br>12/22/2026</td><td><button class="link" data-edit>Change</button><button class="link" data-del>Remove</button></td></tr>
+        <tr data-private><td><b>Date of birth</b><br><span>04/18/1984</span></td><td class="src">Your answer<br>12/22/2026</td><td><button class="link" data-edit>Change</button><button class="link" data-del>Remove</button></td></tr>
+        <tr data-private><td><b>Brightline account number</b><br><span>4471 0093 28</span></td><td class="src">Your answer<br>12/23/2026</td><td><button class="link" data-edit>Change</button><button class="link" data-del>Remove</button></td></tr>
         <tr><td><b>Working days</b><br><span>Monday to Thursday</span></td><td class="src">Your answer<br>12/23/2026</td><td><button class="link" data-edit>Change</button><button class="link" data-del>Remove</button></td></tr>
-      </tbody></table></div>
-    <div class="sheet"><h3>Files</h3><p>PDF, Word, text and CSV files MAIA can draw on.</p>
+      </tbody></table><p class="why saved" id="factMsg" role="status" hidden></p></div>
+    <div class="sheet"><h3>Files</h3><p>PDF, Word, text and CSV files MAIA can draw on. The AI reads the parts a task needs, with the private facts MAIA recognizes covered.</p>
       <table><tbody id="files"><tr><td>resume.pdf</td><td><button class="link" data-del aria-label="Remove resume.pdf">Remove</button></td></tr><tr><td>services-and-rates.docx</td><td><button class="link" data-del aria-label="Remove services-and-rates.docx">Remove</button></td></tr></tbody></table>
       <div class="row"><button class="btn" id="addFile">Add a file</button></div></div>
   </div>
@@ -182,18 +189,18 @@ th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--glass);vertical-align
   <h2>Settings</h2>
   <p class="lead">Keys and passwords are encrypted for your Windows account. Another account on this computer cannot read them. <span class="ac">AC 9</span></p>
   <div class="cols">
-    <div class="sheet"><h3>AI service <span class="ac">AC 8</span></h3><p>You pay the company you choose. The pages MAIA works on, and the facts a task needs, are sent to it.</p>
+    <div class="sheet"><h3>AI service <span class="ac">AC 8</span></h3><p>You pay the company you choose. It receives the pages MAIA works on and the facts a task needs. MAIA keeps back your private facts, saved keys and passwords. On a page or in a file, it can cover only what it recognizes.</p>
       <fieldset><legend>Use</legend>
-        <label class="opt"><input type="radio" name="ai" value="Claude" checked><span>Claude, from Anthropic</span></label>
-        <label class="opt"><input type="radio" name="ai" value="OpenAI"><span>OpenAI</span></label></fieldset>
+        <label class="opt"><input type="radio" name="ai" value="Claude" checked><span><b>Claude Sonnet, from Anthropic (suggested)</b>Anthropic says it deletes what it receives within 30 days, and keeps content flagged for misuse for up to 2 years.</span></label>
+        <label class="opt"><input type="radio" name="ai" value="OpenAI"><span><b>OpenAI</b>OpenAI says it keeps logs, which can include what it receives, for up to 30 days, and longer when the law or safety requires it. MAIA turns off its other storage of responses where OpenAI allows.</span></label></fieldset>
       <label for="key"><span id="keyName">Claude</span> key <span class="tag">Required</span></label>
       <div class="mask"><input id="key" class="need" type="password" placeholder="Paste your key" autocomplete="off"><button class="btn plain" data-show="key" aria-label="Show the AI key">Show</button></div>
-      <div class="row"><button class="btn" data-save="key" disabled>Save key</button></div><p class="why">Paste a key to save it.</p></div>
-    <div class="sheet"><h3>Email for asking for help <span class="ac">AC 7</span></h3><p>MAIA sends from your own address, after you approve the message. Gmail, Yahoo Mail and other accounts that accept an app password.</p>
+      <div class="row"><button class="btn" data-save="key" disabled>Save key</button></div><p class="why" id="keyWhy">Paste a key to save it.</p><details><summary>How to get a key</summary><p>A key lets MAIA use the AI on your account. Create an account on the company's developer website, add a way to pay, and create a key there. A long task of about 100 steps is estimated at $1 to $3.</p></details></div>
+    <div class="sheet"><h3>Email for asking for help <span class="ac">AC 7</span></h3><p>MAIA sends from your own address, after you approve the message. Gmail, Yahoo Mail and other accounts that accept an app password. Outlook.com is not included.</p>
       <label for="em">Email address <span class="tag">Required</span></label><input id="em" class="need" type="email" placeholder="Your email address">
       <label for="pw">App password <span class="tag">Required</span></label>
       <div class="mask"><input id="pw" class="need" type="password" placeholder="From your email provider" autocomplete="off"><button class="btn plain" data-show="pw" aria-label="Show the app password">Show</button></div>
-      <div class="row"><button class="btn" data-save="em,pw" disabled>Save email</button></div><p class="why">Enter an address and an app password to save.</p></div>
+      <div class="row"><button class="btn" data-save="em,pw" disabled>Save email</button></div><p class="why">Enter an address and an app password to save.</p><details><summary>What is an app password?</summary><p>It is not your normal email password. It is a separate one you create in your email account's security settings, for one app only.</p></details></div>
   </div>
 </section>
 </main>
@@ -201,7 +208,7 @@ th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--glass);vertical-align
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
   function go(n){$$('.screen').forEach(function(s){s.hidden=s.dataset.screen!==String(n)});
-    $$('.step').forEach(function(b){var on=b.dataset.go===String(n);b.classList.toggle('active',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});scrollTo(0,0)}
+    $$('.step').forEach(function(b){var on=b.dataset.go===String(n);b.classList.toggle('active',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});$$('#facts [data-hide]').forEach(function(b){b.click()});scrollTo(0,0)}
   $$('.step').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
   function busy(b,t,f){var o=b.textContent;b.disabled=true;b.textContent=t;setTimeout(function(){b.textContent=o;b.disabled=false;f()},700)}
   function need(el,tag){var ok=!!el.value.trim();el.classList.toggle('need',!ok);if(tag)tag.hidden=ok;return ok}
@@ -210,46 +217,66 @@ th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--glass);vertical-align
   function goalCheck(){var ok=need(goal,$('#goalTag'));$('#start').disabled=!ok;$('#startWhy').textContent=ok?'MAIA opens its browser window and begins.':'Describe the task to start.'}
   goal.oninput=goalCheck;
   $$('[data-eg]').forEach(function(b){b.onclick=function(){goal.value=b.dataset.eg;goalCheck()}});
-  $('#start').onclick=function(){busy(this,'Starting...',function(){go(/bill|internet/i.test(goal.value)?3:2)})};
+  $('#start').onclick=function(){busy(this,'Starting...',function(){reset();go(/bill|internet/i.test(goal.value)?3:2)})};
 
-  var parts=['h-sign','h-ask','h-ok','h-done','h-stop'];
+  var sent=false,parts=['h-sign','h-ask','h-ok','h-done','h-stop'];
   function log(t){var li=document.createElement('li');li.textContent=t;$('#rec').appendChild(li)}
   function hold(id){parts.forEach(function(p){$('#'+p).hidden=p!==id});
-    if(id==='h-ask'){log('You signed in');log('Filled in your name and trade from what MAIA knows');$('#pgT').textContent='Your seller profile';$('#pgSign').hidden=true;$('#pgForm').hidden=false}
-    if(id==='h-done'){$('#pgAbout').textContent=$('#draft').value;log('Sent your profile, with your approval')}
-    if(id==='h-stop')log('Stopped by you')}
+    if(id==='h-ask'){log('You signed in');log('Filled in your name and trade from what MAIA knows');log('Filled in your date of birth. It is private, so the AI did not see it');$('#pgT').textContent='Your seller profile';$('#pgSign').hidden=true;$('#pgForm').hidden=false}
+    if(id==='h-ok')$('#pgAbout').textContent=$('#draft').value;
+    if(id==='h-done'){sent=true;$('#pgAbout').textContent=$('#draft').value;log('Sent your profile, with your approval')}
+    if(id==='h-stop'){log('Stopped by you');$('#stopSent').textContent=sent?'Your profile was already sent. The listing was not.':'Nothing was sent to Harborlist.'}}
+  function reset(){parts.forEach(function(p){$('#'+p).hidden=p!=='h-sign'});$$('#rec li').slice(1).forEach(function(l){l.remove()});sent=false;
+    $('#pgT').textContent='Sign in to Harborlist';$('#pgSign').hidden=false;$('#pgForm').hidden=true;$('#pgReply').textContent='';$('#pgReply').classList.add('now');$('#pgAbout').textContent='';
+    $('#ans').value='';$('#ansPriv').checked=false;$('#ans').oninput();$('#talk').textContent='';at=0;add('','Help page: "Rates can change when a promotion ends."');help()}
+  $('#draft').oninput=function(){var ok=need(this);$('#okBtn').disabled=!ok;$('#okWhy').hidden=ok;$('#pgAbout').textContent=this.value};
   $$('[data-next]').forEach(function(b){b.onclick=function(){busy(b,'Working...',function(){hold(b.dataset.next)})}});
-  $('#ans').oninput=function(){var ok=need(this,$('#ansTag'));$('#ansBtn').disabled=!ok};
-  $('#ansBtn').onclick=function(){busy(this,'Saving...',function(){var v=$('#ans').value.trim();$('#pgReply').textContent=v;$('#pgReply').classList.remove('now');log('Saved your answer: '+v);addFact('Reply time',v);hold('h-ok')})};
+  $('#ans').oninput=function(){var ok=need(this,$('#ansTag'));$('#ansBtn').disabled=!ok;$('#ansWhy').textContent=ok?'MAIA will not ask this again.':'Type an answer to save it.'};
+  $('#ansBtn').onclick=function(){busy(this,'Saving...',function(){var v=$('#ans').value.trim();$('#pgReply').textContent=v;$('#pgReply').classList.remove('now');var pv=$('#ansPriv').checked;log(pv?'Saved your answer as a private fact':'Saved your answer: '+v);$('#usedPriv').hidden=!pv;$('#okPriv').textContent='The form also has your date of birth'+(pv?' and reply time. The AI has not seen them, so check them':'. The AI has not seen it, so check it')+' in the browser window.';addFact('Reply time',v,pv);hold('h-ok')})};
 
-  function wire(tr){var d=$('[data-del]',tr),e=$('[data-edit]',tr);if(d)d.onclick=function(){tr.remove()};
-    if(e)e.onclick=function(){var s=$('td span',tr),i=$('input',tr);if(i){if(!i.value.trim())return;s.textContent=i.value.trim();e.textContent='Change'}else{i=document.createElement('input');i.type='text';i.value=s.textContent;i.setAttribute('aria-label','New value');s.textContent='';s.appendChild(i);e.textContent='Save';i.focus()}}}
-  function addFact(k,v){var tr=document.createElement('tr');tr.innerHTML='<td><b></b><br><span></span></td><td class="src">Your answer<br>12/24/2026</td><td><button class="link" data-edit>Change</button><button class="link" data-del>Remove</button></td>';$('b',tr).textContent=k;$('span',tr).textContent=v;$('#facts').appendChild(tr);wire(tr)}
+  function priv(tr){var s=$('td span',tr),k=$('td b',tr).textContent,v=s.textContent,on=tr.hasAttribute('data-private'),
+      l=document.createElement('label'),c=document.createElement('input'),sh=document.createElement('button');
+    l.className='chk fact-priv';c.type='checkbox';c.checked=on;l.appendChild(c);l.appendChild(document.createTextNode('Private'));c.setAttribute('aria-label','Keep '+k+' private');
+    sh.className='link';sh.type='button';s.parentNode.appendChild(document.createTextNode(' '));s.parentNode.appendChild(sh);s.parentNode.appendChild(l);
+    function draw(open){s.textContent=c.checked&&!open?'Hidden':v;sh.hidden=!c.checked;sh.textContent=open?'Hide':'Show';open&&c.checked?sh.setAttribute('data-hide',''):sh.removeAttribute('data-hide');sh.setAttribute('aria-label',(open?'Hide ':'Show ')+k)}
+    c.onchange=function(){draw(false);say(k+(c.checked?' is now private.':' is no longer private. The AI can see it when a task needs it.'))};sh.onclick=function(){draw(sh.textContent==='Show')};draw(false);
+    return {get:function(){return v},set:function(n){v=n;draw(false)},lock:function(b){c.disabled=b;if(b)sh.hidden=true}}}
+  function say(t){$('#factMsg').textContent=t;$('#factMsg').hidden=false}
+  function wire(tr){var d=$('[data-del]',tr),e=$('[data-edit]',tr),f=e?priv(tr):null;if(d)d.onclick=function(){var n=$('td b',tr);tr.remove();if(n)say(n.textContent+' removed.')};
+    if(e)e.onclick=function(){var s=$('td span',tr),i=$('input[type=text]',tr),k=$('td b',tr).textContent;function end(v){f.lock(false);f.set(v);e.textContent='Change';e.disabled=false;d.hidden=false;$('.edit-x',tr).remove();$('.edit-why',tr).remove()}if(i){end(i.value.trim());say(k+' saved.')}else{i=document.createElement('input');i.type='text';i.value=f.get();f.lock(true);var x=document.createElement('button'),w=document.createElement('p');x.className='link edit-x';x.textContent='Cancel';x.onclick=function(){end(f.get())};e.after(x);d.hidden=true;w.className='why edit-why';s.after(w);i.oninput=function(){var t=i.value.trim();e.disabled=!t||t===f.get();w.textContent=!t?'Type a value to save it.':t===f.get()?'No changes to save yet.':'Ready to save.'};i.oninput();i.setAttribute('aria-label','New value');s.textContent='';s.appendChild(i);e.textContent='Save';i.focus()}}}
+  function addFact(k,v,p){var tr=document.createElement('tr');if(p)tr.setAttribute('data-private','');tr.innerHTML='<td><b></b><br><span></span></td><td class="src">Your answer<br>12/24/2026</td><td><button class="link" data-edit>Change</button><button class="link" data-del>Remove</button></td>';$('b',tr).textContent=k;$('span',tr).textContent=v;$('#facts').appendChild(tr);wire(tr)}
   $$('#facts tr,#files tr').forEach(wire);
   $('#addFile').onclick=function(){busy(this,'Adding...',function(){var tr=document.createElement('tr');tr.innerHTML='<td>client-comments.txt</td><td><button class="link" data-del aria-label="Remove client-comments.txt">Remove</button></td>';$('#files').appendChild(tr);wire(tr)})};
 
   var steps=[
-    {t:'Ask the site\'s chatbot?',p:'The help pages explain rate changes but not yours. MAIA would type this in the chat:',m:'My bill went up this month. What changed on my plan?',b:'Approve and ask the chatbot',a:'Your promotional rate ended. I cannot change rates.'},
+    {t:'Ask the site\'s chatbot?',p:'The help pages explain rate changes but not yours. MAIA would type this in the chat:',m:'My bill went up this month. What changed on my plan?',b:'Approve and ask the chatbot',a:'Chatbot: Your promotional rate ended. I cannot change rates.'},
     {t:'Move to live chat?',p:'The chatbot cannot change a rate. MAIA would type this to an agent:',m:'My promotional rate ended. Can you put me back on the old rate?',b:'Approve and start live chat',a:'Agent: I have to pass this to our billing team, and they answer by email.'},
-    {t:'Send an email from your address?',p:'The agent passed you to billing. MAIA would send this from dana@example.com:',m:'Hello, my promotional rate ended this month. Please restore it or tell me the best rate you can offer. Thank you, Dana Reyes',b:'Approve and send email',a:''}],at=0,mine=[];
+    {t:'Send an email from your address?',p:'The agent passed you to billing. MAIA would send this from dana@example.com to billing@brightline-internet.example. Subject: My promotional rate',m:'Hello, my promotional rate ended this month. Please restore it or tell me the best rate you can offer. My account number is [Brightline account number]. Thank you, Dana Reyes',k:'[Brightline account number]',v:'4471 0093 28',n:'Brightline account number: 4471 0093 28. MAIA puts it in place of the brackets when it sends. It is private, so the AI gets only its name.',b:'Approve and send email',a:''}],at=0,mine=[];
   function add(c,t){var d=document.createElement('div');d.className='say'+c;d.textContent=t;$('#talk').appendChild(d)}
   function help(){
     $$('#ladder li').forEach(function(li,i){li.className=i<=at?'past':(i===at+1?'now':'');$('span',li).textContent=i===0?'Read, no answer':(i<=at?(i===3?'Sent':'Asked'):(i===at+1?'Waiting for you':'Not needed yet'))});
     var s=steps[at],x=$('#helpBox');
-    if(!s){x.innerHTML='<div class="done"><h3>Email sent</h3><p>Billing has your request. Everything said so far is saved with this task.</p></div>';return}
-    x.innerHTML='<div class="hold"><h3></h3><p></p><label for="hm">Message</label><textarea id="hm"></textarea><div class="row"><button class="btn"></button><button class="btn plain">Stop here</button></div></div>';
-    $('h3',x).textContent=s.t;$('p',x).textContent=s.p;$('#hm').value=s.m;var b=$('.btn',x);b.textContent=s.b;
+    if(!s){x.innerHTML='<div class="done"><h3>Email sent to billing</h3><p>Your bill went up because a promotional rate ended. You asked for the old rate or the best one they can offer.</p><p>The answer will come to dana@example.com. MAIA does not read your email, so look for it there. Everything said so far is saved with this task.</p></div>';return}
+    x.innerHTML='<div class="hold"><h3></h3><p></p><label for="hm">Message</label><textarea id="hm" style="min-height:160px"></textarea><div class="row"><button class="btn"></button><button class="btn plain">Stop here</button></div></div>';
+    $('h3',x).textContent=s.t;$('p',x).textContent=s.p;if(s.n){var nn=document.createElement('p');nn.className='why';nn.id='hn';nn.textContent=s.n;$('#hm',x).after(nn)}$('#hm').value=s.m;var b=$('.btn',x),ww=document.createElement('p');b.textContent=s.b;ww.className='why';ww.textContent='Type a message to send it.';ww.hidden=true;$('.row',x).after(ww);
     $('.plain',x).onclick=function(){x.innerHTML='<div class="stopped"><h3>Stopped</h3><p>The next message was not sent. What was said so far is saved with this task.</p><div class="row"><button class="btn">Continue</button></div></div>';$('.btn',x).onclick=help};
-    $('#hm').oninput=function(){b.disabled=!need(this)};
-    b.onclick=function(){var v=$('#hm').value;busy(b,'Sending...',function(){add(' me',v);if(s.a)add('',s.a);at++;help()})}}
+    $('#hm').oninput=function(){var ok=need(this);b.disabled=!ok;ww.hidden=ok;if(s.n)$('#hn').hidden=this.value.indexOf(s.k)<0};
+    b.onclick=function(){var v=$('#hm').value;busy(b,'Sending...',function(){add(' me',s.k?v.replace(s.k,s.v):v);if(s.a)add('',s.a);at++;help()})}}
   add('','Help page: "Rates can change when a promotion ends."');help();
 
   $$('[data-show]').forEach(function(b){b.onclick=function(){var i=$('#'+b.dataset.show),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/^\w+/,s?'Hide':'Show'))}});
-  $$('[data-save]').forEach(function(b){var f=b.dataset.save.split(',').map(function(i){return $('#'+i)}),w=b.parentNode.nextElementSibling,w0=w.textContent;
-    function chk(){var ok=f.map(function(i){return need(i,$('label[for='+i.id+'] .tag'))&&i.checkValidity()}).every(Boolean);b.disabled=!ok;w.textContent=ok?'Ready to save.':($('#em').value&&!$('#em').checkValidity()&&f.length>1?'That email address is not complete.':w0)}
-    f.forEach(function(i){i.oninput=chk});
-    b.onclick=function(){busy(b,'Saving...',function(){b.disabled=true;w.textContent='Saved on this computer, encrypted.';f.forEach(function(i){if(i.type!=='email'){i.type='password';var s=$('[data-show='+i.id+']');s.textContent='Show'}})})}});
-  $$('input[name=ai]').forEach(function(r){r.onchange=function(){$('#keyName').textContent=r.value;$('#key').value='';$('#key').oninput()}});
+  function mask(id){var s=$('[data-show='+id+']');$('#'+id).type='password';s.textContent='Show';s.setAttribute('aria-label',s.getAttribute('aria-label').replace(/^\w+/,'Show'))}
+  function note(w,m,ok){w.textContent=m;w.classList.toggle('saved',ok)}
+  var keys={Claude:'',OpenAI:''},mail='',kb=$('[data-save=key]'),mb=$('[data-save="em,pw"]'),mw=mb.parentNode.nextElementSibling;
+  function co(){return $('input[name=ai]:checked').value}
+  function keyChk(){var c=co(),v=$('#key').value.trim(),ok=need($('#key'),$('label[for=key] .tag')),same=ok&&v===keys[c];kb.disabled=!ok||same;
+    note($('#keyWhy'),same?c+' key saved on this computer, encrypted.':ok?'Ready to save.':'Paste a key to save it.',same)}
+  function mailChk(){var a=need($('#em'),$('label[for=em] .tag')),p=need($('#pw'),$('label[for=pw] .tag')),bad=a&&!$('#em').checkValidity(),out=/@(outlook|hotmail|live)\./i.test($('#em').value),same=a&&p&&mail===$('#em').value+'|'+$('#pw').value;
+    mb.disabled=!(a&&p)||bad||out||same;note(mw,bad?'That email address is not complete.':out?'Outlook.com addresses are not included. Use another account.':same?'Email saved on this computer, encrypted.':a&&p?'Ready to save.':'Enter an address and an app password to save.',same)}
+  $('#key').oninput=keyChk;$('#em').oninput=$('#pw').oninput=mailChk;
+  kb.onclick=function(){busy(kb,'Saving...',function(){keys[co()]=$('#key').value.trim();mask('key');keyChk()})};
+  mb.onclick=function(){busy(mb,'Saving...',function(){mail=$('#em').value+'|'+$('#pw').value;mask('pw');mailChk()})};
+  $$('input[name=ai]').forEach(function(r){r.onchange=function(){$('#keyName').textContent=r.value;$('#key').value=keys[r.value];mask('key');keyChk()}});
 })();
 </script>
 </body>
